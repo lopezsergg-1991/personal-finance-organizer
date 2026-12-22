@@ -5,25 +5,38 @@ import type { Expense } from "./types/Expense";
 import { loadHousehold, saveHousehold } from "./services/householdStorage";
 import "./App.css";
 import { getCurrentOnboardingStep } from "./services/onboarding";
-import { getPreviousStep } from "./services/navigation";
+import { getNextStep, getOverviewStep, getPreviousStep } from "./services/navigation";
+import type { OnboardingStep } from "./types/OnboardingStep";
+import {
+  addMember, renameMember, deleteMember,
+  saveIncome, deleteIncome, saveExpense, deleteExpense,
+} from "./services/householdEntries";
 
 function App() {
   const [householdName, setHouseholdName] = useState("");
   const [household, setHousehold] = useState<Household | null>(null);
 
-  const [showMembersScreen, setShowMembersScreen] = useState(false);
-  const [showIncomeScreen, setShowIncomeScreen] = useState(false);
-  const [showExpenseScreen, setShowExpenseScreen] = useState(false);
+  const [step, setStep] = useState<OnboardingStep>("overview");
+  const [pendingDelete, setPendingDelete] = useState<{
+    kind: "member" | "income" | "expense";
+    index: number;
+  } | null>(null);
 
   const [memberName, setMemberName] = useState("");
+  const [editingMember, setEditingMember] = useState<number | null>(null);
+  const [memberError, setMemberError] = useState("");
 
   const [incomeName, setIncomeName] = useState("");
   const [incomeAmount, setIncomeAmount] = useState("");
   const [incomeOwner, setIncomeOwner] = useState("Household");
+  const [editingIncome, setEditingIncome] = useState<number | null>(null);
+  const [incomeError, setIncomeError] = useState("");
 
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState("");
   const [expenseOwner, setExpenseOwner] = useState("Household");
+  const [editingExpense, setEditingExpense] = useState<number | null>(null);
+  const [expenseError, setExpenseError] = useState("");
 
   useEffect(() => {
     const existingHousehold = loadHousehold();
@@ -52,113 +65,174 @@ function App() {
       return;
     }
 
-    setHousehold({
-      name: householdName,
-      members: [],
-      incomes: [],
-      expenses: [],
-    });
+    if (household) {
+      setHousehold({ ...household, name: householdName.trim() });
+    } else {
+      setHousehold({
+        name: householdName.trim(),
+        members: [],
+        incomes: [],
+        expenses: [],
+      });
+    }
+    setStep("members");
   };
 
-  const handleAddMember = () => {
-    if (!household || !memberName.trim()) {
-      return;
+  const handleSaveMember = () => {
+    if (!household) return;
+    try {
+      const updated = editingMember === null
+        ? addMember(household, memberName)
+        : renameMember(household, editingMember, memberName);
+      setHousehold(updated);
+      setMemberName("");
+      setEditingMember(null);
+      setMemberError("");
+    } catch (error) {
+      setMemberError((error as Error).message);
     }
-
-    setHousehold({
-      ...household,
-      members: [...household.members, memberName],
-    });
-
-    setMemberName("");
   };
 
-  const handleAddIncome = () => {
-    if (
-      !household ||
-      !incomeName.trim() ||
-      !incomeAmount.trim()
-    ) {
-      return;
-    }
-
-    const newIncome: Income = {
-      name: incomeName,
-      amount: Number(incomeAmount),
-      ownerType:
-        incomeOwner === "Household"
-          ? "Household"
-          : "Member",
-      ownerName: incomeOwner,
-    };
-
-    setHousehold({
-      ...household,
-      incomes: [
-        ...household.incomes,
-        newIncome,
-      ],
-    });
-
-    setIncomeName("");
-    setIncomeAmount("");
-    setIncomeOwner("Household");
+  const handleEditMember = (index: number) => {
+    if (!household) return;
+    setEditingMember(index);
+    setMemberName(household.members[index]);
+    setMemberError("");
   };
 
-  const handleAddExpense = () => {
-    if (
-      !household ||
-      !expenseName.trim() ||
-      !expenseAmount.trim()
-    ) {
-      return;
+  const handleDeleteMember = (index: number) => {
+    if (!household) return;
+    try {
+      deleteMember(household, index);
+      setMemberError("");
+      setPendingDelete({ kind: "member", index });
+    } catch (error) {
+      setPendingDelete(null);
+      setMemberError((error as Error).message);
     }
+  };
 
-    const newExpense: Expense = {
-      name: expenseName,
-      amount: Number(expenseAmount),
-      ownerType:
-        expenseOwner === "Household"
-          ? "Household"
-          : "Member",
-      ownerName: expenseOwner,
-    };
+  const handleSaveIncome = () => {
+    if (!household) return;
+    try {
+      const entry: Income = {
+        name: incomeName,
+        amount: Number(incomeAmount),
+        ownerType: incomeOwner === "Household" ? "Household" : "Member",
+        ownerName: incomeOwner,
+      };
+      setHousehold(saveIncome(household, entry, editingIncome ?? undefined));
+      setIncomeName("");
+      setIncomeAmount("");
+      setIncomeOwner("Household");
+      setEditingIncome(null);
+      setIncomeError("");
+    } catch (error) {
+      setIncomeError((error as Error).message);
+    }
+  };
 
-    setHousehold({
-      ...household,
-      expenses: [
-        ...household.expenses,
-        newExpense,
-      ],
-    });
+  const handleEditIncome = (index: number) => {
+    if (!household) return;
+    const entry = household.incomes[index];
+    setEditingIncome(index);
+    setIncomeName(entry.name);
+    setIncomeAmount(String(entry.amount));
+    setIncomeOwner(entry.ownerName);
+    setIncomeError("");
+  };
 
-    setExpenseName("");
-    setExpenseAmount("");
-    setExpenseOwner("Household");
+  const handleDeleteIncome = (index: number) => {
+    setIncomeError("");
+    setPendingDelete({ kind: "income", index });
+  };
+
+  const handleSaveExpense = () => {
+    if (!household) return;
+    try {
+      const entry: Expense = {
+        name: expenseName,
+        amount: Number(expenseAmount),
+        ownerType: expenseOwner === "Household" ? "Household" : "Member",
+        ownerName: expenseOwner,
+      };
+      setHousehold(saveExpense(household, entry, editingExpense ?? undefined));
+      setExpenseName("");
+      setExpenseAmount("");
+      setExpenseOwner("Household");
+      setEditingExpense(null);
+      setExpenseError("");
+    } catch (error) {
+      setExpenseError((error as Error).message);
+    }
+  };
+
+  const handleEditExpense = (index: number) => {
+    if (!household) return;
+    const entry = household.expenses[index];
+    setEditingExpense(index);
+    setExpenseName(entry.name);
+    setExpenseAmount(String(entry.amount));
+    setExpenseOwner(entry.ownerName);
+    setExpenseError("");
+  };
+
+  const handleDeleteExpense = (index: number) => {
+    setExpenseError("");
+    setPendingDelete({ kind: "expense", index });
+  };
+
+  const confirmDelete = () => {
+    if (!household || !pendingDelete) return;
+    const { kind, index } = pendingDelete;
+    try {
+      if (kind === "member") {
+        setHousehold(deleteMember(household, index));
+        setEditingMember(null);
+        setMemberName("");
+        setMemberError("");
+      } else if (kind === "income") {
+        setHousehold(deleteIncome(household, index));
+        setEditingIncome(null);
+        setIncomeName("");
+        setIncomeAmount("");
+        setIncomeOwner("Household");
+        setIncomeError("");
+      } else {
+        setHousehold(deleteExpense(household, index));
+        setEditingExpense(null);
+        setExpenseName("");
+        setExpenseAmount("");
+        setExpenseOwner("Household");
+        setExpenseError("");
+      }
+    } catch (error) {
+      const message = (error as Error).message;
+      if (kind === "member") setMemberError(message);
+      if (kind === "income") setIncomeError(message);
+      if (kind === "expense") setExpenseError(message);
+    } finally {
+      setPendingDelete(null);
+    }
   };
 
   const handleContinueSetup = () => {
-    if (!household) return;
-
-    const nextStep = getCurrentOnboardingStep(household);
-
-    if (nextStep === "members") {
-      setShowMembersScreen(true);
-      return;
-    }
-
-    if (nextStep === "income") {
-      setShowIncomeScreen(true);
-      return;
-    }
-
-    if (nextStep === "expenses") {
-      setShowExpenseScreen(true);
-      return;
+    if (household) {
+      const nextStep = getCurrentOnboardingStep(household);
+      if (nextStep !== "complete") setStep(nextStep);
     }
   };
 
-  if (showExpenseScreen && household) {
+  const goBack = () => {
+    // Make the saved household name available when returning to its edit screen.
+    if (step === "members" && household) setHouseholdName(household.name);
+    setPendingDelete(null);
+    setStep(getPreviousStep(step));
+  };
+  const goForward = () => { setPendingDelete(null); setStep(getNextStep(step)); };
+  const goToOverview = () => { setPendingDelete(null); setStep(getOverviewStep(step)); };
+
+  if (step === "expenses" && household) {
     return (
       <main className="container">
         <h1>{household.name}</h1>
@@ -203,39 +277,47 @@ function App() {
 
         <br />
 
-        <button
-          onClick={() => {
-            if (getPreviousStep("expenses") === "income") {
-              setShowExpenseScreen(false);
-              setShowIncomeScreen(true);
-            }
-          }}
-        >
-          Back
+        <button onClick={handleSaveExpense}>
+          {editingExpense === null ? "Add Expense" : "Save Expense"}
         </button>
-
-        <br />
-
-        <button onClick={handleAddExpense}>
-          Add Expense
-        </button>
+        {editingExpense !== null && (
+          <button onClick={() => {
+            setEditingExpense(null);
+            setExpenseName("");
+            setExpenseAmount("");
+            setExpenseOwner("Household");
+            setExpenseError("");
+          }}>Cancel Edit</button>
+        )}
+        {expenseError && <p role="alert">{expenseError}</p>}
 
         <div style={{ marginTop: "24px" }}>
           {household.expenses.map((expense, index) => (
-            <p key={index}>
-              ✅ {expense.name}
-              {" - "}
-              ${expense.amount}
-              {" - "}
-              {expense.ownerName}
-            </p>
+            <div key={index}>
+              <p>✅ {expense.name}{" - "}${expense.amount}{" - "}{expense.ownerName}</p>
+              <button onClick={() => handleEditExpense(index)} aria-label={`Edit expense ${expense.name}`}>Edit</button>
+              <button onClick={() => handleDeleteExpense(index)} aria-label={`Delete expense ${expense.name}`}>Delete</button>
+              {pendingDelete?.kind === "expense" && pendingDelete.index === index && (
+                <div role="group" aria-label={`Confirm removal of expense ${expense.name}`}>
+                  <p>Delete this expense? This cannot be undone.</p>
+                  <button onClick={confirmDelete} aria-label={`Confirm delete expense ${expense.name}`}>Confirm Delete</button>
+                  <button onClick={() => setPendingDelete(null)}>Cancel Delete</button>
+                </div>
+              )}
+            </div>
           ))}
         </div>
+
+        <br />
+
+        <button onClick={goForward}>Continue</button>
+        <button onClick={goBack}>Back</button>
+        <button onClick={goToOverview}>Back to Overview</button>
       </main>
     );
   }
 
-  if (showIncomeScreen && household) {
+  if (step === "income" && household) {
     return (
       <main className="container">
         <h1>{household.name}</h1>
@@ -280,32 +362,49 @@ function App() {
 
         <br />
 
-        <button onClick={handleAddIncome}>
-          Add Income
+        <button onClick={handleSaveIncome}>
+          {editingIncome === null ? "Add Income" : "Save Income"}
         </button>
+        {editingIncome !== null && (
+          <button onClick={() => {
+            setEditingIncome(null);
+            setIncomeName("");
+            setIncomeAmount("");
+            setIncomeOwner("Household");
+            setIncomeError("");
+          }}>Cancel Edit</button>
+        )}
+        {incomeError && <p role="alert">{incomeError}</p>}
 
         <div style={{ marginTop: "24px" }}>
           {household.incomes.map((income, index) => (
-            <p key={index}>
-              ✅ {income.name}
-              {" - "}
-              ${income.amount}
-              {" - "}
-              {income.ownerName}
-            </p>
+            <div key={index}>
+              <p>✅ {income.name}{" - "}${income.amount}{" - "}{income.ownerName}</p>
+              <button onClick={() => handleEditIncome(index)} aria-label={`Edit income ${income.name}`}>Edit</button>
+              <button onClick={() => handleDeleteIncome(index)} aria-label={`Delete income ${income.name}`}>Delete</button>
+              {pendingDelete?.kind === "income" && pendingDelete.index === index && (
+                <div role="group" aria-label={`Confirm removal of income ${income.name}`}>
+                  <p>Delete this income? This cannot be undone.</p>
+                  <button onClick={confirmDelete} aria-label={`Confirm delete income ${income.name}`}>Confirm Delete</button>
+                  <button onClick={() => setPendingDelete(null)}>Cancel Delete</button>
+                </div>
+              )}
+            </div>
           ))}
         </div>
 
         <br />
 
-        <button onClick={() => setShowExpenseScreen(true)}>
+        <button onClick={goForward} disabled={household.incomes.length === 0}>
           Continue
         </button>
+        <button onClick={goBack}>Back</button>
+        <button onClick={goToOverview}>Back to Overview</button>
       </main>
     );
   }
 
-  if (showMembersScreen && household) {
+  if (step === "members" && household) {
     return (
       <main className="container">
         <h1>{household.name}</h1>
@@ -321,26 +420,47 @@ function App() {
 
         <br />
 
-        <button onClick={handleAddMember}>
-          Add Member
+        <button onClick={handleSaveMember}>
+          {editingMember === null ? "Add Member" : "Save Member"}
         </button>
+        {editingMember !== null && (
+          <button onClick={() => {
+            setEditingMember(null);
+            setMemberName("");
+            setMemberError("");
+          }}>Cancel Edit</button>
+        )}
+        {memberError && <p role="alert">{memberError}</p>}
 
         <div style={{ marginTop: "24px" }}>
           {household.members.map((member, index) => (
-            <p key={index}>✅ {member}</p>
+            <div key={index}>
+              <p>✅ {member}</p>
+              <button onClick={() => handleEditMember(index)} aria-label={`Edit member ${member}`}>Edit</button>
+              <button onClick={() => handleDeleteMember(index)} aria-label={`Delete member ${member}`}>Delete</button>
+              {pendingDelete?.kind === "member" && pendingDelete.index === index && (
+                <div role="group" aria-label={`Confirm removal of member ${member}`}>
+                  <p>Delete this member? This cannot be undone.</p>
+                  <button onClick={confirmDelete} aria-label={`Confirm delete member ${member}`}>Confirm Delete</button>
+                  <button onClick={() => setPendingDelete(null)}>Cancel Delete</button>
+                </div>
+              )}
+            </div>
           ))}
         </div>
 
         <br />
 
-        <button onClick={() => setShowIncomeScreen(true)}>
+        <button onClick={goForward} disabled={household.members.length === 0}>
           Continue
         </button>
+        <button onClick={goBack}>Back</button>
+        <button onClick={goToOverview}>Back to Overview</button>
       </main>
     );
   }
 
-  if (household) {
+  if (household && step === "overview") {
     return (
       <main className="container">
         <h1>{household.name}</h1>
@@ -372,9 +492,16 @@ function App() {
 
           <br />
 
-          <button onClick={handleContinueSetup}>
+          <button onClick={handleContinueSetup} disabled={getCurrentOnboardingStep(household) === "complete"}>
             Continue Setup
           </button>
+
+          <br /><br />
+
+          <button onClick={() => { setHouseholdName(household.name); setStep("household"); }}>Edit Household Name</button>
+          <button onClick={() => setStep("members")}>Edit Members</button>
+          <button onClick={() => setStep("income")}>View Income</button>
+          <button onClick={() => setStep("expenses")}>View Expenses</button>
 
           <br /><br />
 
@@ -390,9 +517,9 @@ function App() {
     <main className="container">
       <h1>Personal Finance Organizer</h1>
 
-      <h2>Welcome</h2>
+      <h2>{household ? "Edit Household Name" : "Welcome"}</h2>
 
-      <p>Let's create your household.</p>
+      <p>{household ? "Update the household name without losing your financial data." : "Let\'s create your household."}</p>
 
       <div>
         <label>Household Name</label>
@@ -409,8 +536,9 @@ function App() {
         <br />
 
         <button onClick={handleContinue}>
-          Continue
+          {household ? "Save and Continue" : "Continue"}
         </button>
+        {household && <button onClick={goToOverview}>Back to Overview</button>}
       </div>
     </main>
   );
