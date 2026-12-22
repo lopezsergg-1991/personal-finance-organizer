@@ -17,6 +17,10 @@ function App() {
   const [household, setHousehold] = useState<Household | null>(null);
 
   const [step, setStep] = useState<OnboardingStep>("overview");
+  const [pendingDelete, setPendingDelete] = useState<{
+    kind: "member" | "income" | "expense";
+    index: number;
+  } | null>(null);
 
   const [memberName, setMemberName] = useState("");
   const [editingMember, setEditingMember] = useState<number | null>(null);
@@ -99,14 +103,11 @@ function App() {
   const handleDeleteMember = (index: number) => {
     if (!household) return;
     try {
-      // Check ownership before asking for confirmation.
-      const updated = deleteMember(household, index);
-      if (!window.confirm(`Delete member "${household.members[index]}"?`)) return;
-      setHousehold(updated);
-      setEditingMember(null);
-      setMemberName("");
+      deleteMember(household, index);
       setMemberError("");
+      setPendingDelete({ kind: "member", index });
     } catch (error) {
+      setPendingDelete(null);
       setMemberError((error as Error).message);
     }
   };
@@ -142,17 +143,8 @@ function App() {
   };
 
   const handleDeleteIncome = (index: number) => {
-    if (!household || !window.confirm(`Delete income "${household.incomes[index].name}"?`)) return;
-    try {
-      setHousehold(deleteIncome(household, index));
-      setIncomeName("");
-      setIncomeAmount("");
-      setIncomeOwner("Household");
-      setEditingIncome(null);
-      setIncomeError("");
-    } catch (error) {
-      setIncomeError((error as Error).message);
-    }
+    setIncomeError("");
+    setPendingDelete({ kind: "income", index });
   };
 
   const handleSaveExpense = () => {
@@ -186,16 +178,41 @@ function App() {
   };
 
   const handleDeleteExpense = (index: number) => {
-    if (!household || !window.confirm(`Delete expense "${household.expenses[index].name}"?`)) return;
+    setExpenseError("");
+    setPendingDelete({ kind: "expense", index });
+  };
+
+  const confirmDelete = () => {
+    if (!household || !pendingDelete) return;
+    const { kind, index } = pendingDelete;
     try {
-      setHousehold(deleteExpense(household, index));
-      setExpenseName("");
-      setExpenseAmount("");
-      setExpenseOwner("Household");
-      setEditingExpense(null);
-      setExpenseError("");
+      if (kind === "member") {
+        setHousehold(deleteMember(household, index));
+        setEditingMember(null);
+        setMemberName("");
+        setMemberError("");
+      } else if (kind === "income") {
+        setHousehold(deleteIncome(household, index));
+        setEditingIncome(null);
+        setIncomeName("");
+        setIncomeAmount("");
+        setIncomeOwner("Household");
+        setIncomeError("");
+      } else {
+        setHousehold(deleteExpense(household, index));
+        setEditingExpense(null);
+        setExpenseName("");
+        setExpenseAmount("");
+        setExpenseOwner("Household");
+        setExpenseError("");
+      }
     } catch (error) {
-      setExpenseError((error as Error).message);
+      const message = (error as Error).message;
+      if (kind === "member") setMemberError(message);
+      if (kind === "income") setIncomeError(message);
+      if (kind === "expense") setExpenseError(message);
+    } finally {
+      setPendingDelete(null);
     }
   };
 
@@ -209,10 +226,11 @@ function App() {
   const goBack = () => {
     // Make the saved household name available when returning to its edit screen.
     if (step === "members" && household) setHouseholdName(household.name);
+    setPendingDelete(null);
     setStep(getPreviousStep(step));
   };
-  const goForward = () => setStep(getNextStep(step));
-  const goToOverview = () => setStep(getOverviewStep(step));
+  const goForward = () => { setPendingDelete(null); setStep(getNextStep(step)); };
+  const goToOverview = () => { setPendingDelete(null); setStep(getOverviewStep(step)); };
 
   if (step === "expenses" && household) {
     return (
@@ -279,6 +297,13 @@ function App() {
               <p>✅ {expense.name}{" - "}${expense.amount}{" - "}{expense.ownerName}</p>
               <button onClick={() => handleEditExpense(index)} aria-label={`Edit expense ${expense.name}`}>Edit</button>
               <button onClick={() => handleDeleteExpense(index)} aria-label={`Delete expense ${expense.name}`}>Delete</button>
+              {pendingDelete?.kind === "expense" && pendingDelete.index === index && (
+                <div role="group" aria-label={`Confirm removal of expense ${expense.name}`}>
+                  <p>Delete this expense? This cannot be undone.</p>
+                  <button onClick={confirmDelete} aria-label={`Confirm delete expense ${expense.name}`}>Confirm Delete</button>
+                  <button onClick={() => setPendingDelete(null)}>Cancel Delete</button>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -357,6 +382,13 @@ function App() {
               <p>✅ {income.name}{" - "}${income.amount}{" - "}{income.ownerName}</p>
               <button onClick={() => handleEditIncome(index)} aria-label={`Edit income ${income.name}`}>Edit</button>
               <button onClick={() => handleDeleteIncome(index)} aria-label={`Delete income ${income.name}`}>Delete</button>
+              {pendingDelete?.kind === "income" && pendingDelete.index === index && (
+                <div role="group" aria-label={`Confirm removal of income ${income.name}`}>
+                  <p>Delete this income? This cannot be undone.</p>
+                  <button onClick={confirmDelete} aria-label={`Confirm delete income ${income.name}`}>Confirm Delete</button>
+                  <button onClick={() => setPendingDelete(null)}>Cancel Delete</button>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -406,6 +438,13 @@ function App() {
               <p>✅ {member}</p>
               <button onClick={() => handleEditMember(index)} aria-label={`Edit member ${member}`}>Edit</button>
               <button onClick={() => handleDeleteMember(index)} aria-label={`Delete member ${member}`}>Delete</button>
+              {pendingDelete?.kind === "member" && pendingDelete.index === index && (
+                <div role="group" aria-label={`Confirm removal of member ${member}`}>
+                  <p>Delete this member? This cannot be undone.</p>
+                  <button onClick={confirmDelete} aria-label={`Confirm delete member ${member}`}>Confirm Delete</button>
+                  <button onClick={() => setPendingDelete(null)}>Cancel Delete</button>
+                </div>
+              )}
             </div>
           ))}
         </div>
