@@ -33,6 +33,9 @@ function validateIndex(index: number, length: number): void {
 
 export function addMember(household: Household, rawName: string): Household {
   const name = requireEntryName(rawName);
+  if (name.toLowerCase() === "household") {
+    throw new Error('"Household" is reserved for shared ownership.');
+  }
   if (household.members.some(member => member.toLowerCase() === name.toLowerCase())) {
     throw new Error("A member with that name already exists.");
   }
@@ -42,6 +45,9 @@ export function addMember(household: Household, rawName: string): Household {
 export function renameMember(household: Household, index: number, rawName: string): Household {
   validateIndex(index, household.members.length);
   const name = requireEntryName(rawName);
+  if (name.toLowerCase() === "household") {
+    throw new Error('"Household" is reserved for shared ownership.');
+  }
   if (household.members.some((member, i) =>
     i !== index && member.toLowerCase() === name.toLowerCase()
   )) {

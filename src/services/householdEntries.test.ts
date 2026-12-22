@@ -36,6 +36,7 @@ describe("household entry updates", () => {
     expect(() => addMember(base(), "alex")).toThrow(/already exists/);
     expect(() => renameMember(base(), 1, " ALEX ")).toThrow(/already exists/);
     expect(() => renameMember(base(), 0, " ")).toThrow(/required/);
+    expect(() => addMember(base(), "Household")).toThrow(/reserved/);
   });
 
   it("prevents deletion of members who still own financial entries", () => {

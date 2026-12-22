@@ -4,7 +4,7 @@
 > This is a living operational handoff: what was done, how we work, how we test, what remains, and exactly how to continue.
 > Update it at the **end of every development session** and after meaningful milestone changes. Do not rely on conversation memory.
 >
-> **Last reviewed:** 2026-11-13  
+> **Last reviewed:** 2026-12-22  
 > **Active milestone:** DEV-002 — Complete Onboarding Navigation (IN PROGRESS)  
 > **Active branch:** `feature/onboarding-navigation`  
 > **Default/integration branch:** `main`  
@@ -54,7 +54,7 @@ npm run build
 npm run tauri dev
 ```
 
-**Latest user-verified results (2026-11-13):**
+**Last user-verified baseline (before the latest untested CRUD changes, 2026-11-13):**
 - `npm test`: **23 passed / 23 total**, across **8 test files**.
 - `npm run build`: **passed** (TypeScript + Vite build).
 - `npm run tauri dev`: app launched in earlier DEV-002 checks; user confirmed navigation/button placement visually. Latest test-focused commit was verified by tests and build, not a new exhaustive desktop walkthrough.
@@ -141,13 +141,15 @@ Known coverage gaps: actual form submissions/validation, editing existing member
 - Existing member/income/expense entries retained when navigating between screens.
 - Tests of helper navigation, actual rendered UI buttons, and storage round-trips added/revised.
 
-**Caveats:** "Edit Members" currently allows adding/revisiting, **not renaming existing members**; income/expense ownership uses member *names* and needs careful treatment before rename. Unsaved form inputs survive in-app screen switches via React state but **are not guaranteed across app restart**. The current persistence is `localStorage`, not yet the planned SQLite layer.
+**DEV-002 Dec 22 update (unverified locally):** Implemented Add/Edit/Save/Cancel/Delete for household members, income and expenses; dedicated validated householdEntries service; service and React interaction tests; member rename updates existing ownership references, and member delete is blocked when records remain assigned. Files: `src/services/householdEntries.ts`, `src/services/householdEntries.test.ts`, `src/App.entries.test.tsx`, `src/App.tsx`. Interim design details: `docs/SystemDesign/Onboarding_Entry_Management.md`. **New commits have NOT yet been verified by the user's `npm test`, `npm run build`, or Tauri checks.** The last green baseline is 23 tests and a passing build, before these changes.
+
+**Caveats:** Financial owner references are still name-based; member rename updates these references but stable IDs remain needed for the full data model. The current Delete action physically removes setup entries after confirmation (guarding referenced members). This interim behavior must become archive/soft-delete before historical monthly reviews are enabled, consistent with the design specification. Unsaved form inputs survive in-app screen switches via React state but **are not guaranteed across app restart**. The current persistence is `localStorage`, not yet the planned SQLite layer.
 
 ## 7. Current milestone: DEV-002 acceptance criteria and next actions
 
 ### Remaining work (planned, not implemented)
 
-1. **Edit existing member names safely**, define duplicate/blank-name rules, and keep existing income/expense owner relationships consistent on rename. Consider stable member IDs vs name references; document any architectural decision under governance rules.
+1. **Verify the newly implemented Edit/Delete UI** for members, incomes and expenses. Run unit/UI tests, production build, and Tauri checks. Fix discovered issues on the same feature branch. Member rename/duplicate rules/owner cascade implemented but not yet locally verified. Stable member IDs remain future architecture work.
 2. Add meaningful tests for member editing, validation, household persistence, owner-reference integrity, and navigation/data preservation. Prefer tests alongside implementation.
 3. Decide how unfinished drafts should behave on navigation versus application restart; add tests for the agreed behavior.
 4. Evaluate form semantics, completing onboarding, and obvious UX edge cases without expanding into unrelated financial features.
@@ -155,11 +157,20 @@ Known coverage gaps: actual form submissions/validation, editing existing member
 
 ### Next exact recommended task
 
-**DEV-002 increment: design and implement member rename with safe financial ownership references.**
+**DEV-002 increment: verify the just-committed Edit/Delete implementation with the user, then fix any failures.**
 
-Before coding, inspect `src/types/Household.ts`, `Income.ts`, `Expense.ts`, and `App.tsx`. Agree on handling member name uniqueness, ownership references, and existing saved data (local-first compatibility). Add tests proving that renaming a member preserves/updates existing income and expense ownership and that invalid changes are rejected; implement a small increment, commit on the active branch, and let the user verify it locally.
+Ask user to run `git pull --ff-only origin feature/onboarding-navigation`, `npm test`, `npm run build`, and `npm run tauri dev`. Confirm editing names/amount/owner, cancel, confirmations, blocked member deletion, persistence after restart, and backward navigation. Do not claim new tests passed until actual results. If all pass, consider richer archive semantics and draft persistence.
 
-**Current stop point:** user's last `npm test` was 23/23 passing and last `npm run build` succeeded. This file was requested as a durable continuity checkpoint before the next coding increment.
+**Current stop point:** 2026-12-22: new CRUD implementation and tests committed to feature branch; local verification is pending. Previous verified baseline: 23/23 tests, passing build. **Main is unchanged**.
+
+## Session update — 2026-12-22
+
+- User reconfirmed existing navigation looks good, then requested ability to **edit and delete existing members, income and expenses**.
+- Changes committed on `feature/onboarding-navigation` (not `main`): `0222562` adds validated CRUD operations + unit tests and a design note; `7e9d49b` wires inline Edit/Delete/Cancel and error messages into the UI; `f65a1ff` adds interactive React tests.
+- **Behavior:** Member rename cascades income and expense owner names; reserved/duplicate/blank names rejected. Deletion of members with linked records is blocked; entry deletion requires confirmation. Edits allow changing name/amount/owner. Existing household-localStorage format remains unchanged.
+- **Important limitation:** These are *setup-record* deletes, not historical archives. Need stable IDs, archive semantics, and migration prior to building historical review workflows.
+- **Verification pending:** the assistant committed the changes but cannot run native Tauri locally. Ask user to pull and run `npm test`, `npm run build`, `npm run tauri dev`. Track test failures individually.
+- **Next exact action:** Review test/build output; fix issues on the same branch; user manually verifies editing, deleting, cancel, owner relationships, blocked removal and persistence. Do not merge DEV-002 yet.
 
 ## 8. End-of-session checklist
 
