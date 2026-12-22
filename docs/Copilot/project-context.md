@@ -21,11 +21,11 @@ The long-term vision is to evolve into a complete Personal Finance Operating Sys
 
 ## Current Version
 
-v1.0
+v1.1
 
 ## Current Phase
 
-System Design
+DEV-003 — Financial Data Foundation & Dashboard. Current application still uses localStorage; DEV-002 merged. Read PROJECT_STATUS.md for active progress and actual verification.
 
 ## Repository Status
 
@@ -39,7 +39,7 @@ Completed:
 
 Primary design document:
 
-docs/SystemDesign/Personal_Finance_Organizer_System_Design_v1_0_Living_Specification.docx
+docs/SystemDesign/Personal_Finance_Organizer_System_Design_v1_1_Living_Specification.docx
 
 ---
 
@@ -346,15 +346,15 @@ Tauri
 
 SQLite
 
-## ORM
+## Data access (planned)
 
-Prisma
+Native Rust Tauri command/repository boundary; prefer bundled rusqlite subject to native compatibility verification (ADR-006). Prisma was the previous design choice and is not implemented.
 
 ## State Management
 
-Zustand
+React state; introduce Zustand only when needed.
 
-## Visualization
+## Visualization (planned)
 
 Apache ECharts
 
@@ -362,16 +362,7 @@ Apache ECharts
 
 # Current Development Priorities
 
-## Phase 1 - System Design Expansion
-
-Current areas under design:
-
-1. Database Schema Design
-2. Entity Relationship Diagram (ERD)
-3. Onboarding Workflow Design
-4. Monthly Review Engine Design
-5. UI Wireframes
-6. Reporting Architecture
+DEV-003.1 architecture and quality gates, DEV-003.2 native SQLite and migration, DEV-003.3 financial history, DEV-003.4 sample data/reporting, DEV-003.5 dashboard redesign, DEV-003.6 monthly review, DEV-003.7 qualification. See PROJECT_STATUS.md and ADRs. Take-home income, monthly summaries, user-confirmed actuals vs projections, and isolated demo databases; preserve historical attribution and distinguish missing from zero.
 
 ---
 

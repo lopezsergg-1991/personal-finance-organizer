@@ -18,9 +18,9 @@ The master document serves as the authoritative source of truth for the project.
 
 Current location:
 
-docs/SystemDesign/Personal_Finance_Organizer_System_Design_v1_0_Living_Specification.docx
+docs/SystemDesign/Personal_Finance_Organizer_System_Design_v1_1_Living_Specification.docx
 
-The master document contains:
+Version 1.0 remains in the repository as a historical baseline; version 1.1 is the current master design for DEV-003. The master document contains:
 
 - Project Vision
 - Product Philosophy
@@ -165,7 +165,7 @@ docs/
 
     SystemDesign/
 
-        Personal_Finance_Organizer_System_Design_v1_0_Living_Specification.docx
+        Personal_Finance_Organizer_System_Design_v1_1_Living_Specification.docx
 
         Database_Design_Specification.md
 
