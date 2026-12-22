@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { loadHousehold, saveHousehold } from "./services/householdStorage";
 import type { Household } from "./types/Household";
@@ -39,7 +39,6 @@ describe("onboarding entry editing and deletion", () => {
     act(() => root.unmount());
     container.remove();
     localStorage.clear();
-    vi.restoreAllMocks();
   });
 
   function button(label: string): HTMLButtonElement {
@@ -129,23 +128,34 @@ describe("onboarding entry editing and deletion", () => {
     expect(loadHousehold()?.expenses[1].name).toBe("Internet");
   });
 
-  it("requires confirmation before removing an entry", () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  it("requires an explicit in-app confirmation before removing an expense", () => {
     click("View Expenses");
     click("Delete expense Rent");
-    expect(confirm).toHaveBeenCalledOnce();
+    expect(container.textContent).toContain("Delete this expense?");
     expect(loadHousehold()?.expenses).toHaveLength(2);
 
-    confirm.mockReturnValue(true);
+    click("Cancel Delete");
+    expect(loadHousehold()?.expenses).toHaveLength(2);
+    expect(container.textContent).not.toContain("Delete this expense?");
+
     click("Delete expense Rent");
+    click("Confirm delete expense Rent");
     expect(loadHousehold()?.expenses.map(x => x.name)).toEqual(["Internet"]);
   });
 
-  it("allows deleting an unreferenced member after confirmation", () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  it("can confirm deletion of a selected income without affecting others", () => {
+    click("View Income");
+    click("Delete income Salary");
+    expect(loadHousehold()?.incomes).toHaveLength(2);
+    click("Confirm delete income Salary");
+    expect(loadHousehold()?.incomes.map(x => x.name)).toEqual(["Savings"]);
+  });
+
+  it("allows deleting an unreferenced member after in-app confirmation", () => {
     click("Edit Members");
     click("Delete member Sam");
-    expect(confirm).toHaveBeenCalledOnce();
+    expect(loadHousehold()?.members).toEqual(["Alex", "Sam"]);
+    click("Confirm delete member Sam");
     expect(loadHousehold()?.members).toEqual(["Alex"]);
   });
 

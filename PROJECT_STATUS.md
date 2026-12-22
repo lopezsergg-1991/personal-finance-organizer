@@ -161,7 +161,15 @@ Known coverage gaps: actual form submissions/validation, editing existing member
 
 Ask user to run `git pull --ff-only origin feature/onboarding-navigation`, `npm test`, `npm run build`, and `npm run tauri dev`. Confirm editing names/amount/owner, cancel, confirmations, blocked member deletion, persistence after restart, and backward navigation. Do not claim new tests passed until actual results. If all pass, consider richer archive semantics and draft persistence.
 
-**Current stop point:** 2026-12-22: new CRUD implementation and tests committed to feature branch; local verification is pending. Previous verified baseline: 23/23 tests, passing build. **Main is unchanged**.
+**Current stop point:** 2026-12-22: CRUD entry management and an inline Delete confirmation bug fix are committed to the feature branch; local verification of the latest changes is pending. User reported native confirmation prevented deleting income/expenses in Tauri. Previous verified baseline: 23/23 tests, passing build. **Main is unchanged**.
+
+## Deletion fix — 2026-12-22
+
+- User reported inability to delete income or expense even with Delete buttons.
+- Previous handlers used `window.confirm` browser dialogs before performing removal, potentially unsupported or blocked in the Tauri desktop webview; actual runtime cause not independently confirmed.
+- Replaced native dialogs with explicit **in-app two-step confirmation**: Delete → Confirm Delete / Cancel Delete. No destructive action occurs on the initial click.
+- Tests now assert no deletion prior to confirmation, cancellation preserves data, and confirmation removes only the selected member/income/expense.
+- Local `npm test`, `npm run build`, and desktop walkthrough are **pending** after these changes.
 
 ## Session update — 2026-12-22
 
@@ -170,7 +178,7 @@ Ask user to run `git pull --ff-only origin feature/onboarding-navigation`, `npm 
 - **Behavior:** Member rename cascades income and expense owner names; reserved/duplicate/blank names rejected. Deletion of members with linked records is blocked; entry deletion requires confirmation. Edits allow changing name/amount/owner. Existing household-localStorage format remains unchanged.
 - **Important limitation:** These are *setup-record* deletes, not historical archives. Need stable IDs, archive semantics, and migration prior to building historical review workflows.
 - **Verification pending:** the assistant committed the changes but cannot run native Tauri locally. Ask user to pull and run `npm test`, `npm run build`, `npm run tauri dev`. Track test failures individually.
-- **Next exact action:** Review test/build output; fix issues on the same branch; user manually verifies editing, deleting, cancel, owner relationships, blocked removal and persistence. Do not merge DEV-002 yet.
+- **Next exact action:** Pull the latest branch and rerun tests/build/Tauri. Specifically verify inline Confirm Delete and Cancel Delete for incomes/expenses, blocked member deletion, and persistence after restart. Fix any failures on the same branch. Do not merge DEV-002 yet.
 
 ## 8. End-of-session checklist
 
