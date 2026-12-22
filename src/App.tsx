@@ -7,6 +7,10 @@ import "./App.css";
 import { getCurrentOnboardingStep } from "./services/onboarding";
 import { getNextStep, getOverviewStep, getPreviousStep } from "./services/navigation";
 import type { OnboardingStep } from "./types/OnboardingStep";
+import {
+  addMember, renameMember, deleteMember,
+  saveIncome, deleteIncome, saveExpense, deleteExpense,
+} from "./services/householdEntries";
 
 function App() {
   const [householdName, setHouseholdName] = useState("");
@@ -15,14 +19,20 @@ function App() {
   const [step, setStep] = useState<OnboardingStep>("overview");
 
   const [memberName, setMemberName] = useState("");
+  const [editingMember, setEditingMember] = useState<number | null>(null);
+  const [memberError, setMemberError] = useState("");
 
   const [incomeName, setIncomeName] = useState("");
   const [incomeAmount, setIncomeAmount] = useState("");
   const [incomeOwner, setIncomeOwner] = useState("Household");
+  const [editingIncome, setEditingIncome] = useState<number | null>(null);
+  const [incomeError, setIncomeError] = useState("");
 
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState("");
   const [expenseOwner, setExpenseOwner] = useState("Household");
+  const [editingExpense, setEditingExpense] = useState<number | null>(null);
+  const [expenseError, setExpenseError] = useState("");
 
   useEffect(() => {
     const existingHousehold = loadHousehold();
@@ -64,81 +74,129 @@ function App() {
     setStep("members");
   };
 
-  const handleAddMember = () => {
-    if (!household || !memberName.trim()) {
-      return;
+  const handleSaveMember = () => {
+    if (!household) return;
+    try {
+      const updated = editingMember === null
+        ? addMember(household, memberName)
+        : renameMember(household, editingMember, memberName);
+      setHousehold(updated);
+      setMemberName("");
+      setEditingMember(null);
+      setMemberError("");
+    } catch (error) {
+      setMemberError((error as Error).message);
     }
-
-    setHousehold({
-      ...household,
-      members: [...household.members, memberName],
-    });
-
-    setMemberName("");
   };
 
-  const handleAddIncome = () => {
-    if (
-      !household ||
-      !incomeName.trim() ||
-      !incomeAmount.trim()
-    ) {
-      return;
-    }
-
-    const newIncome: Income = {
-      name: incomeName,
-      amount: Number(incomeAmount),
-      ownerType:
-        incomeOwner === "Household"
-          ? "Household"
-          : "Member",
-      ownerName: incomeOwner,
-    };
-
-    setHousehold({
-      ...household,
-      incomes: [
-        ...household.incomes,
-        newIncome,
-      ],
-    });
-
-    setIncomeName("");
-    setIncomeAmount("");
-    setIncomeOwner("Household");
+  const handleEditMember = (index: number) => {
+    if (!household) return;
+    setEditingMember(index);
+    setMemberName(household.members[index]);
+    setMemberError("");
   };
 
-  const handleAddExpense = () => {
-    if (
-      !household ||
-      !expenseName.trim() ||
-      !expenseAmount.trim()
-    ) {
-      return;
+  const handleDeleteMember = (index: number) => {
+    if (!household) return;
+    try {
+      // Check ownership before asking for confirmation.
+      const updated = deleteMember(household, index);
+      if (!window.confirm(`Delete member "${household.members[index]}"?`)) return;
+      setHousehold(updated);
+      setEditingMember(null);
+      setMemberName("");
+      setMemberError("");
+    } catch (error) {
+      setMemberError((error as Error).message);
     }
+  };
 
-    const newExpense: Expense = {
-      name: expenseName,
-      amount: Number(expenseAmount),
-      ownerType:
-        expenseOwner === "Household"
-          ? "Household"
-          : "Member",
-      ownerName: expenseOwner,
-    };
+  const handleSaveIncome = () => {
+    if (!household) return;
+    try {
+      const entry: Income = {
+        name: incomeName,
+        amount: Number(incomeAmount),
+        ownerType: incomeOwner === "Household" ? "Household" : "Member",
+        ownerName: incomeOwner,
+      };
+      setHousehold(saveIncome(household, entry, editingIncome ?? undefined));
+      setIncomeName("");
+      setIncomeAmount("");
+      setIncomeOwner("Household");
+      setEditingIncome(null);
+      setIncomeError("");
+    } catch (error) {
+      setIncomeError((error as Error).message);
+    }
+  };
 
-    setHousehold({
-      ...household,
-      expenses: [
-        ...household.expenses,
-        newExpense,
-      ],
-    });
+  const handleEditIncome = (index: number) => {
+    if (!household) return;
+    const entry = household.incomes[index];
+    setEditingIncome(index);
+    setIncomeName(entry.name);
+    setIncomeAmount(String(entry.amount));
+    setIncomeOwner(entry.ownerName);
+    setIncomeError("");
+  };
 
-    setExpenseName("");
-    setExpenseAmount("");
-    setExpenseOwner("Household");
+  const handleDeleteIncome = (index: number) => {
+    if (!household || !window.confirm(`Delete income "${household.incomes[index].name}"?`)) return;
+    try {
+      setHousehold(deleteIncome(household, index));
+      setIncomeName("");
+      setIncomeAmount("");
+      setIncomeOwner("Household");
+      setEditingIncome(null);
+      setIncomeError("");
+    } catch (error) {
+      setIncomeError((error as Error).message);
+    }
+  };
+
+  const handleSaveExpense = () => {
+    if (!household) return;
+    try {
+      const entry: Expense = {
+        name: expenseName,
+        amount: Number(expenseAmount),
+        ownerType: expenseOwner === "Household" ? "Household" : "Member",
+        ownerName: expenseOwner,
+      };
+      setHousehold(saveExpense(household, entry, editingExpense ?? undefined));
+      setExpenseName("");
+      setExpenseAmount("");
+      setExpenseOwner("Household");
+      setEditingExpense(null);
+      setExpenseError("");
+    } catch (error) {
+      setExpenseError((error as Error).message);
+    }
+  };
+
+  const handleEditExpense = (index: number) => {
+    if (!household) return;
+    const entry = household.expenses[index];
+    setEditingExpense(index);
+    setExpenseName(entry.name);
+    setExpenseAmount(String(entry.amount));
+    setExpenseOwner(entry.ownerName);
+    setExpenseError("");
+  };
+
+  const handleDeleteExpense = (index: number) => {
+    if (!household || !window.confirm(`Delete expense "${household.expenses[index].name}"?`)) return;
+    try {
+      setHousehold(deleteExpense(household, index));
+      setExpenseName("");
+      setExpenseAmount("");
+      setExpenseOwner("Household");
+      setEditingExpense(null);
+      setExpenseError("");
+    } catch (error) {
+      setExpenseError((error as Error).message);
+    }
   };
 
   const handleContinueSetup = () => {
@@ -201,19 +259,27 @@ function App() {
 
         <br />
 
-        <button onClick={handleAddExpense}>
-          Add Expense
+        <button onClick={handleSaveExpense}>
+          {editingExpense === null ? "Add Expense" : "Save Expense"}
         </button>
+        {editingExpense !== null && (
+          <button onClick={() => {
+            setEditingExpense(null);
+            setExpenseName("");
+            setExpenseAmount("");
+            setExpenseOwner("Household");
+            setExpenseError("");
+          }}>Cancel Edit</button>
+        )}
+        {expenseError && <p role="alert">{expenseError}</p>}
 
         <div style={{ marginTop: "24px" }}>
           {household.expenses.map((expense, index) => (
-            <p key={index}>
-              ✅ {expense.name}
-              {" - "}
-              ${expense.amount}
-              {" - "}
-              {expense.ownerName}
-            </p>
+            <div key={index}>
+              <p>✅ {expense.name}{" - "}${expense.amount}{" - "}{expense.ownerName}</p>
+              <button onClick={() => handleEditExpense(index)} aria-label={`Edit expense ${expense.name}`}>Edit</button>
+              <button onClick={() => handleDeleteExpense(index)} aria-label={`Delete expense ${expense.name}`}>Delete</button>
+            </div>
           ))}
         </div>
 
@@ -271,19 +337,27 @@ function App() {
 
         <br />
 
-        <button onClick={handleAddIncome}>
-          Add Income
+        <button onClick={handleSaveIncome}>
+          {editingIncome === null ? "Add Income" : "Save Income"}
         </button>
+        {editingIncome !== null && (
+          <button onClick={() => {
+            setEditingIncome(null);
+            setIncomeName("");
+            setIncomeAmount("");
+            setIncomeOwner("Household");
+            setIncomeError("");
+          }}>Cancel Edit</button>
+        )}
+        {incomeError && <p role="alert">{incomeError}</p>}
 
         <div style={{ marginTop: "24px" }}>
           {household.incomes.map((income, index) => (
-            <p key={index}>
-              ✅ {income.name}
-              {" - "}
-              ${income.amount}
-              {" - "}
-              {income.ownerName}
-            </p>
+            <div key={index}>
+              <p>✅ {income.name}{" - "}${income.amount}{" - "}{income.ownerName}</p>
+              <button onClick={() => handleEditIncome(index)} aria-label={`Edit income ${income.name}`}>Edit</button>
+              <button onClick={() => handleDeleteIncome(index)} aria-label={`Delete income ${income.name}`}>Delete</button>
+            </div>
           ))}
         </div>
 
@@ -314,13 +388,25 @@ function App() {
 
         <br />
 
-        <button onClick={handleAddMember}>
-          Add Member
+        <button onClick={handleSaveMember}>
+          {editingMember === null ? "Add Member" : "Save Member"}
         </button>
+        {editingMember !== null && (
+          <button onClick={() => {
+            setEditingMember(null);
+            setMemberName("");
+            setMemberError("");
+          }}>Cancel Edit</button>
+        )}
+        {memberError && <p role="alert">{memberError}</p>}
 
         <div style={{ marginTop: "24px" }}>
           {household.members.map((member, index) => (
-            <p key={index}>✅ {member}</p>
+            <div key={index}>
+              <p>✅ {member}</p>
+              <button onClick={() => handleEditMember(index)} aria-label={`Edit member ${member}`}>Edit</button>
+              <button onClick={() => handleDeleteMember(index)} aria-label={`Delete member ${member}`}>Delete</button>
+            </div>
           ))}
         </div>
 
