@@ -61,7 +61,7 @@ npm run build
 npm run tauri dev
 ```
 
-Native backend checks when dependencies are ready: `cargo check --locked --manifest-path src-tauri/Cargo.toml`, `cargo test --locked --manifest-path src-tauri/Cargo.toml`. Native packaging verification on Mac as applicable. CI checks are planned in DEV-003.1; verify actual runs and required-check configuration separately.
+Native backend checks when dependencies are ready: `cargo check --locked --manifest-path src-tauri/Cargo.toml`, `cargo test --locked --manifest-path src-tauri/Cargo.toml`. Native packaging verification on Mac as applicable. CI workflow `.github/workflows/ci.yml` added in DEV-003.1; verify initial runs and required-check configuration separately. Frontend Linux job installs locked Node 24 dependencies, runs tests/typecheck/build; native macOS job builds frontend and performs locked cargo check/test.
 
 ## DEV-003 approved milestone plan — 2026-12-22
 
@@ -111,7 +111,9 @@ The user reviewed and approved the requirements and proposed development roadmap
 
 Completed in this increment: requirements approval; DEV-002 merged; DEV-003 branch created; revised v1.1 authoritative design, DB specification/ERD, ADRs, dashboard requirements and risk-driven qualification plan. Database and UI runtime unchanged. Historical v1.0 spec preserved. No additional application tests yet because this is architecture-only.
 
-Next exact action: establish and verify GitHub Actions frontend and macOS native checks; record actual results and any owner-only branch protection setup. Then start DEV-003.2 with the native SQLite compatibility gate and real database test harness, versioned schema, repository layer and legacy migration. Do not enable new persistence in the actual UI until migration and rollback tests are green.
+Added GitHub Actions CI workflow (YAML structure validated locally, initial remote execution not yet verified). Native Rust test job does not yet contain actual SQLite tests; those begin with the repository implementation.
+
+Next exact action: verify GitHub Actions frontend and macOS native checks; record actual results and configure required branch checks if owner access is needed. Then start DEV-003.2 with the native SQLite compatibility gate and real database test harness, versioned schema, repository layer and legacy migration. Do not enable new persistence in the actual UI until migration and rollback tests are green.
 
 ## 6. End-of-session update
 

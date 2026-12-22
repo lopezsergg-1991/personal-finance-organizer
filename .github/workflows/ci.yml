@@ -1,0 +1,66 @@
+name: Milestone CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: milestone-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run Vitest
+        run: npm test
+      - name: Type check and production build
+        run: npm run build
+
+  native-macos:
+    name: macOS Rust checks and tests
+    needs: frontend
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked frontend dependencies
+        run: npm ci
+      - name: Build frontend for Tauri
+        run: npm run build
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Check native Tauri crate
+        run: cargo +stable check --locked --manifest-path src-tauri/Cargo.toml
+      - name: Run native Rust tests
+        run: cargo +stable test --locked --manifest-path src-tauri/Cargo.toml
