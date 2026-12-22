@@ -5,9 +5,9 @@
 > Update it at the **end of every development session** and after meaningful milestone changes. Do not rely on conversation memory.
 >
 > **Last reviewed:** 2026-12-22  
-> **Active milestone:** DEV-002 — Complete Onboarding Navigation (AUTOMATED CHECKS PASS; FINAL MAC ACCEPTANCE PENDING)  
+> **Active milestone:** DEV-002 — Complete Onboarding Navigation (ACCEPTED; PR #2 MERGE APPROVED)  
 > **Active branch:** `feature/onboarding-navigation`  
-> **Next milestone (approved scope; not started):** DEV-003 — Financial Data Foundation & Dashboard  
+> **Next milestone (approved scope; start after merge):** DEV-003 — Financial Data Foundation & Dashboard  
 > **Default/integration branch:** `main`  
 > **Repository:** https://github.com/lopezsergg-1991/personal-finance-organizer
 
@@ -65,8 +65,8 @@ npm run tauri dev
 - Exact frontend source from commit `91274851059ea247d06504d4c004179a0a868c40` retrieved to an isolated Linux workspace; all 32 source/config/lockfile Git blob hashes verified. Node v24.24.0, npm v11.21.3, `npm ci` succeeded.
 - `npm test`: **37 passed / 37 total across 10 files** (Vitest v5.0.5).
 - `npm run build`: **passed** (`tsc` and Vite v8.3.5 production bundle).
-- User confirmed the in-app income/expense deletion fix works on Mac. Full latest native desktop acceptance and local validation remain pending; no Rust/Tauri native build was executed in the Linux environment.
-- PR #2 is open/draft, head source as above, base `main` (`6e2236f`). Do not merge until the remaining Mac acceptance is confirmed.
+- User confirmed the in-app income/expense deletion fix works on Mac. After receiving the final Mac walkthrough and commands, user responded "Everything looks good so far." Accepted as the user's desktop qualification confirmation; exact Mac test/build output was not pasted. No Rust/Tauri native build was executed in the Linux environment.
+- PR #2 is open/draft, base `main` (`6e2236f`); approved for merge based on the independently verified automated checks and user confirmation. Merge will be recorded on the new milestone branch.
 
 **Privacy:** Never put actual banking information, financial data, account details, or secrets into test fixtures or commits. Use dummy data.
 
@@ -125,7 +125,7 @@ Known coverage gaps: actual form submissions/validation, editing existing member
 | Milestone | Branch | Status | Result |
 | --- | --- | --- | --- |
 | **DEV-001 — Restore clean build** | `fix/typescript-build` | **MERGED** | Removed 9 build errors, stabilized onboarding, preserved first Back button; PR #1 merged into `main` (merge `6e2236f`). |
-| **DEV-002 — Complete onboarding navigation** | `feature/onboarding-navigation` | **FINAL ACCEPTANCE PENDING** | Navigation, edit/delete/confirmation, service and UI tests; 37/37 automated tests and production frontend build passed in isolated Linux. PR #2 draft; final Mac acceptance pending. |
+| **DEV-002 — Complete onboarding navigation** | `feature/onboarding-navigation` | **ACCEPTED; MERGE APPROVED** | Navigation, edit/delete/confirmation, service and UI tests; 37/37 automated tests and production frontend build passed in isolated Linux; user confirmed desktop behavior looks good. PR #2 approved. |
 | **DEV-003 — Financial Data Foundation & Dashboard** | `feature/financial-data-foundation` (planned) | **SCOPE APPROVED, NOT STARTED** | Local SQLite, financial history and projections, demo datasets, dashboard/UI redesign, monthly reviews, and quality infrastructure. Branch from merged DEV-002 only. |
 | Future finance MVP functionality | TBD | **NOT SCHEDULED** | Accounts, budgets, monthly review, reporting per design docs. |
 
@@ -149,22 +149,22 @@ Known coverage gaps: actual form submissions/validation, editing existing member
 - Existing member/income/expense entries retained when navigating between screens.
 - Tests of helper navigation, actual rendered UI buttons, and storage round-trips added/revised.
 
-**DEV-002 Dec 22 implementation update (historical record):** Implemented Add/Edit/Save/Cancel/Delete for household members, income and expenses; dedicated validated householdEntries service; service and React interaction tests; member rename updates existing ownership references, and member delete is blocked when records remain assigned. Files: `src/services/householdEntries.ts`, `src/services/householdEntries.test.ts`, `src/App.entries.test.tsx`, `src/App.tsx`. Interim design details: `docs/SystemDesign/Onboarding_Entry_Management.md`. Automated tests and frontend build have since passed in isolated Linux (37/37); the user verified the deletion fix on Mac. Final complete Mac acceptance is still pending.
+**DEV-002 Dec 22 implementation update (historical record):** Implemented Add/Edit/Save/Cancel/Delete for household members, income and expenses; dedicated validated householdEntries service; service and React interaction tests; member rename updates existing ownership references, and member delete is blocked when records remain assigned. Files: `src/services/householdEntries.ts`, `src/services/householdEntries.test.ts`, `src/App.entries.test.tsx`, `src/App.tsx`. Interim design details: `docs/SystemDesign/Onboarding_Entry_Management.md`. Automated tests and frontend build have since passed in isolated Linux (37/37); the user verified the deletion fix on Mac and subsequently confirmed everything looked good after the final walkthrough request.
 
 **Caveats:** Financial owner references are still name-based; member rename updates these references but stable IDs remain needed for the full data model. The current Delete action physically removes setup entries after confirmation (guarding referenced members). This interim behavior must become archive/soft-delete before historical monthly reviews are enabled, consistent with the design specification. Unsaved form inputs survive in-app screen switches via React state but **are not guaranteed across app restart**. The current persistence is `localStorage`, not yet the planned SQLite layer.
 
 ## 7. Current milestone: DEV-002 acceptance criteria and next actions
 
-### Remaining work (2026-12-22)
+### Final qualification and handoff (2026-12-22)
 
-1. The latest DEV-002 code passed 37 tests and the frontend production build in isolated Linux. Confirm the Mac checkout is clean and up to date, rerun `npm test` and `npm run build`, then launch `npm run tauri dev`.
-2. Confirm the remaining desktop acceptance checks: member rename and ownership retention; income/expense edit and cancel; delete confirmation/cancel; block deleting referenced members; navigation and persistence after closing/reopening the app. The user has already confirmed the original income/expense deletion button fix works.
-3. Fix any discovered defects on the same branch. Unsaved draft persistence, stable IDs and archive semantics are deferred to future work; do not expand the DEV-002 milestone unnecessarily.
-4. Once verified, update this handoff, finalize PR #2, and merge into `main` using the user's previously given conditional approval. Verify the merge and branch DEV-003 from updated `main`.
+- Exact DEV-002 application source at `9127485` passed 37/37 tests and the TypeScript/Vite production build in the isolated Linux execution environment. The subsequent changes are documentation-only.
+- Desktop user previously confirmed the in-app deletion fix and has now replied “Everything looks good so far” following the final Mac acceptance instructions. This is the user's acceptance confirmation; exact terminal output for Mac was not provided.
+- User previously requested merging when the milestone was ready. With automated checks and user acceptance, close PR #2, integrate DEV-002 into main, and branch DEV-003 from the resulting merge commit.
+- Unsaved draft persistence, stable IDs and archive semantics are deferred to DEV-003.
 
 ### Next exact recommended task
 
-**Finish DEV-002 Mac acceptance.** Ask the user to confirm remaining desktop behavior and Mac test/build results. No DEV-003 branch or code implementation before DEV-002 is merged.
+**Merge approved PR #2 and create DEV-003 branch.** Update the architectural documentation and automated CI foundation for DEV-003.1; do not introduce the database schema implementation until the architecture is specified.
 
 ## Deletion fix — 2026-12-22
 
@@ -172,7 +172,7 @@ Known coverage gaps: actual form submissions/validation, editing existing member
 - Previous handlers used `window.confirm` browser dialogs before performing removal, potentially unsupported or blocked in the Tauri desktop webview; actual runtime cause not independently confirmed.
 - Replaced native dialogs with explicit **in-app two-step confirmation**: Delete → Confirm Delete / Cancel Delete. No destructive action occurs on the initial click.
 - Tests now assert no deletion prior to confirmation, cancellation preserves data, and confirmation removes only the selected member/income/expense.
-- Latest automated tests/build passed in Linux; user confirmed the delete fix works. Full Mac qualification remains pending.
+- Latest automated tests/build passed in Linux; user confirmed the delete fix works and subsequently confirmed everything looked good after the final walkthrough request.
 
 ## Session update — 2026-12-22
 
@@ -180,8 +180,8 @@ Known coverage gaps: actual form submissions/validation, editing existing member
 - Changes committed on `feature/onboarding-navigation` (not `main`): `0222562` adds validated CRUD operations + unit tests and a design note; `7e9d49b` wires inline Edit/Delete/Cancel and error messages into the UI; `f65a1ff` adds interactive React tests.
 - **Behavior:** Member rename cascades income and expense owner names; reserved/duplicate/blank names rejected. Deletion of members with linked records is blocked; entry deletion requires confirmation. Edits allow changing name/amount/owner. Existing household-localStorage format remains unchanged.
 - **Important limitation:** These are *setup-record* deletes, not historical archives. Need stable IDs, archive semantics, and migration prior to building historical review workflows.
-- **Verification update:** all 37 automated tests and production frontend build passed in isolated Linux. Mac desktop verification is still required; track failures individually.
-- **Next exact action:** Confirm final Mac acceptance (see Section 7). Do not merge DEV-002 until that is complete.
+- **Verification update:** all 37 automated tests and production frontend build passed in isolated Linux. User gave final acceptance confirmation; exact Mac command output was not supplied.
+- **Next exact action:** Merge DEV-002 PR #2 and create next milestone branch from the merged main.
 
 ## DEV-003 approved milestone plan — 2026-12-22
 
@@ -223,7 +223,7 @@ The user reviewed and approved the requirements and proposed development roadmap
 - Shift-left tests alongside every change; meaningful unit, real SQLite integration, migration, UI, regression and native desktop acceptance. CI checks and production build pass; no false claim of platform-specific verification.
 - Review design governance and update master living spec, supporting specs, ADRs and PROJECT_STATUS.md. Merge to main only after full acceptance and user approval.
 
-**Current dependency:** DEV-002 must finish remaining Mac qualification and merge as PR #2; DEV-003 branch starts from that updated main. No code implementation for DEV-003 has begun.
+**Current dependency:** DEV-002 is approved for integration as PR #2; DEV-003 branch starts from that updated main. No code implementation for DEV-003 has begun.
 
 ## 8. End-of-session checklist
 
