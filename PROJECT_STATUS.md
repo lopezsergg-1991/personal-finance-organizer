@@ -3,9 +3,11 @@
 > Read this file first at every development session. Update it at the end of the session and after meaningful milestone changes; do not rely on conversation memory.
 >
 > **Last reviewed:** 2026-12-22  
-> **Active milestone:** DEV-003 — Financial Data Foundation & Dashboard (IN PROGRESS, increment DEV-003.2)  
+> **Active milestone:** DEV-003 — Financial Data Foundation & Dashboard (IN PROGRESS; native core of DEV-003.2 validated, UX-first next session)  
 > **Active branch:** `feature/financial-data-foundation`  
 > **Default/integration branch:** `main`  
+> **Session state:** Paused after successful user Mac regression and sample-data generation on 2026-12-22. Next session: UX design and application shell, with SQLite activation still gated.  
+> **Last validated application commit:** `f4e1149337e39844fe098da261c65192977cde08` (subsequent handoff-only commit does not change the application).  
 > **DEV-002 merge:** `f2a15aa7fcc015a951fc4b98600e673799fb9e17` (PR #2)  
 > **Repository:** https://github.com/lopezsergg-1991/personal-finance-organizer
 
@@ -13,7 +15,7 @@
 
 1. Read this handoff, `docs/Copilot/project-context.md`, `docs/Documentation_Governance.md`, v1.1 master spec and relevant supporting specs/ADRs.
 2. Inspect the live repository, branch, git status/diff, recent commits, open pull requests and CI. This snapshot may be stale. Confirm the user's local branch and preserve any uncommitted work.
-3. Restate the current increment and next exact action below. Develop in small reviewable commits on the active milestone branch only.
+3. Summarize where we stopped, current qualification status and the UX-first next-session plan in sections 5–6. Discuss any new design decisions with Sergio before implementation. Develop in small, reviewable commits on the active milestone branch only.
 4. Run relevant tests/build and ask the user to pull and validate Mac application behavior. Record exact results and distinguish assistant Linux results from user macOS evidence.
 5. No direct changes to `main`, forced updates or destructive resets; merge a milestone PR only when fully accepted and explicitly approved. At end of each session update this file on the branch.
 
@@ -65,7 +67,7 @@ Native backend checks when dependencies are ready: `cargo check --locked --manif
 
 ## DEV-003 approved milestone plan — 2026-12-22
 
-The user reviewed and approved the requirements and proposed development roadmap. This section records approved intent and remains the milestone plan. The v1.1 master and supporting specifications now define the architectural direction; database, reporting and UI implementation remain pending.
+The user reviewed and approved the requirements and proposed development roadmap. This section records approved intent and remains the milestone plan. The v1.1 master and supporting specifications define the architecture; the native SQLite foundation and legacy import core are implemented, while application integration, reporting and new UI are pending. The user requested an intentional UX-first resequencing for the next session (see section 5); the data safety and release dependencies remain unchanged.
 
 **Milestone:** DEV-003 — Financial Data Foundation & Dashboard  
 **Planned branch:** `feature/financial-data-foundation` (created from merged DEV-002)  
@@ -130,24 +132,79 @@ The user reviewed and approved the requirements and proposed development roadmap
 - Migration 002 adds the durable, singleton SHA-256/effective-month import marker. Validated exact raw legacy JSON; older missing expenses supported. Exact decimal to integer cents, UUIDs and unambiguous shared/member owner mapping. Import expected monthly configuration from explicitly selected month; no actuals fabricated.
 - Exact original JSON backup in a private file before transaction, no overwrite; normalize, persist marker and verify round-trip in same transaction. Identical source/month retry preserves identities; conflicting household/snapshot/month fails. Original localStorage remains untouched. Refuse malformed data or excess precision rather than silently repairing it.
 - Schema 1 → 2 upgrade uses SQLite online backup of committed data (including WAL), verified integrity/version/application ID and private uniquely named snapshot before DDL; write lock prevents competing writes. If backup or migration fails, original schema and data remain, backup retained when created. Fresh schema uses both migrations atomically.
-- **Verification:** locked portable Rust suite **24/24** (5 unit, 8 persistence, 2 demo, 9 legacy import/upgrade); 10 new tests cover exact values/ownership, repeat import and conflicts, invalid/missing fields, existing household protection, blocked/corrupt backup, injected late transaction/verification failure, WAL upgrade and restoration into a temporary copy, and rollback of failed upgrade. Formatting check passed; five demo files generated again. Unchanged frontend suite rerun 37/37 in 10 files; production build passed on Linux. New commit macOS CI and user validation pending. No real data was opened, imported or reset. Full native Mac integration and recovery UI still pending.
+- **Verification:** locked portable Rust suite **24/24** (5 unit, 8 persistence, 2 demo, 9 legacy import/upgrade); 10 new tests cover exact values/ownership, repeat import and conflicts, invalid/missing fields, existing household protection, blocked/corrupt backup, injected late transaction/verification failure, WAL upgrade and restoration into a temporary copy, and rollback of failed upgrade. Formatting check passed; five demo files generated again. Unchanged frontend suite rerun 37/37 in 10 files; production build passed on Linux. At implementation time, new commit macOS CI and user validation were pending; end-of-session results are recorded below. No real data was opened, imported or reset. Full native Mac integration and recovery UI still pending.
 - Decisions/limits: preserve exact JSON bytes including whitespace, reject changed snapshots instead of merging; no automatic rounding or ambiguous owner mapping; use Uncategorized by kind. Backups are local, not encrypted by this implementation. General interactive restore, path resolution, and activation of actual storage are future work. No native IPC commands exposed yet.
 
-### Next exact action
+### End-of-session qualification — 2026-12-22
 
-At the start of next session, review this handoff and latest CI; remain on the milestone branch. Before ending today, user pulls the current increment and runs:
+Last validated application commit: [`f4e1149`](https://github.com/lopezsergg-1991/personal-finance-organizer/commit/f4e1149337e39844fe098da261c65192977cde08).
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Frontend tests | PASS — 37/37 in 10 files | Assistant Linux run; user reports final Mac walkthrough worked. |
+| Frontend production build | PASS | Assistant Linux build; user reports final Mac walkthrough worked. |
+| Portable Rust core tests | PASS — 24/24 | Assistant locked Linux run; user reports final Mac walkthrough worked. |
+| Sample data generator | PASS — all five isolated SQLite files | User pasted successful Mac command output containing all five filenames and a unique OS temporary directory. |
+| Native Tauri launch and manual regression | PASS (user-reported) | User stated “Everything worked then” after final walkthrough and seed verification; detailed individual Mac test/build logs not supplied. |
+| CI for validated application commit | Frontend and portable SQLite jobs passed; macOS full-workspace job queued at handoff review | [Actions run 51207559192](https://github.com/lopezsergg-1991/personal-finance-organizer/actions/runs/51207559192). Recheck latest result next session. |
+
+User successfully generated `single-income.sqlite`, `dual-income.sqlite`, `deficit.sqlite`, `irregular.sqlite`, and `empty.sqlite` on their Mac. Files are synthetic, temporary, and isolated from the live household. Do not store machine-specific temporary paths or real financial data in Git.
+
+**Session outcome:** native SQLite foundation, validated import core, schema upgrade/backup safeguards, and reusable demo fixtures are working. DEV-003.2 is **not yet complete**: there is no native app path/IPC integration, no live migration, no GUI demo switching or general restore. Existing onboarding and entry management still use localStorage. No monthly history or reporting UI implemented. No changes merged into main.
+
+### Known limitations / safety gates to carry forward
+
+- Reset Development Data currently clears localStorage without a confirmation. Do not click it with real data. Remove this control from real-data workflows; later offer an isolated, clearly labeled demo-only reset with confirmation.
+- Current frontend converts amount input to Number and can accept more than two decimal places; native exact-cent validation rejects those values. Align shared input and import validation before live migration; report invalid legacy records with a correction path rather than rounding silently.
+- Names and array indexes remain interim frontend identifiers. Move to UUID-based identity as part of the native adapter; preserve owners when members are renamed and prevent deletion of referenced members.
+- Complete First Review is a future feature. Do not present unimplemented actions as operational or fill missing history with zero/fabricated actual values.
+- Existing setup edits/deletes are not yet effective-dated or archival. Preserve historical records once versioned data is enabled.
+- SQLite and backups are not encrypted by the application. Real DB file path, error states, migration preview/confirmation, restore, and native end-to-end recovery tests must be resolved before making SQLite authoritative.
+
+### Next session — UX-first plan (user requested)
+
+Sergio explicitly wants the next development session to focus more on UX. Bring forward the design and non-reporting shell portion of DEV-003.5, while retaining DEV-003.2–4 as prerequisites for real database-backed dashboard calculations. Keep the same milestone branch. This is an intentional sequencing change, **not** a new milestone or approval to skip migration/history/reporting gates. No functional changes were made as part of this handoff.
+
+**First action next session:** read this file, the dashboard/UX design and relevant architecture/qualification docs; inspect actual React screens/styles and latest GitHub/CI; briefly recap progress and propose a concrete app layout for Sergio's review before coding. Prioritize an incremental, visibly useful redesign, not a large rewrite. Confirm navigation labels, dashboard defaults and presentation preferences together if they differ from the approved spec.
+
+Proposed visual and implementation sequence:
+
+| Increment / priority | Deliverable | Acceptance / meaningful testing |
+| --- | --- | --- |
+| UX-1 — design walkthrough | Review current onboarding and management screens; identify usability issues; agree a macOS-inspired desktop layout and information hierarchy. Start with sidebar Dashboard, Household, Income, Expenses, Monthly Review, Settings; define clear setup/incomplete-state flow. | Review layout together, including narrow/resized window and first-use vs existing-household states. No fake working controls or changes to persisted data. |
+| UX-2 — app shell and shared UI | Implement persistent sidebar, content area, clear active page, page headers, consistent typography/spacing/color, buttons, forms, tables, focus and feedback. Keep existing storage adapter unchanged initially; use accessible semantic components and support keyboard navigation, contrast and window resizing. | UI tests for navigation, selection, focus/labels, error and empty states; manually inspect Mac window and verify existing onboarding, Back/Back to Overview, data persistence and CRUD flows. |
+| UX-3 — household and entry management | Redesign household/member management and income/expense pages as intuitive lists/tables and consistent add/edit forms. Preserve confirmation/cancel flows and ownership rules; align currency entry validation with exact cents. Remove or isolate destructive reset. | UI tests exercise actual interactions, decimal boundaries, invalid inputs, rename propagation, reference guards, cancel/confirm delete and restart persistence. Re-run Rust and frontend regression. |
+| UX-4 — dashboard and demo experience design | Establish dashboard layout: selected month, summary cards (income, expense, net cash flow), trend chart, expense breakdown, member/household filters, actual/projected labels and incomplete/empty states. Design clear, visually distinct demo mode and sample selector; preview using isolated deterministic fixtures only, with synthetic values labeled. No invented real dashboard totals or confirmed history. | Verify visual hierarchy, currency/time labels, empty and negative values, keyboard-accessible chart equivalents and demo/real separation. Ship actual reporting/charts only when the tested domain/reporting layer can supply correct data. |
+| Return to DEV-003.2 native integration | Trusted Mac app data path, narrow typed IPC DTOs, security capabilities, migration preview and confirmation, source backup and verified transactional import, switch to native read/write without clearing legacy data; recovery and safe real/demo isolation. May proceed between UX increments if needed; no real activation until gates pass. | Native adapter contract tests, synthetic migration/restart/rollback/recovery tests, full Mac Cargo/CI acceptance, ensure no overwrite of real data or double import. |
+| DEV-003.3–6 | Effective-dated configuration and historical monthly reviews/actuals; 12 months of real-schema synthetic histories; independently verified reporting; complete dashboard, demo selector and reviews. | Existing qualification plan and real SQLite/domain/UI integration tests for totals, recurrence, actual vs projected, absent vs zero, historical integrity, filters and demo isolation. |
+
+**Design guidance:** clean, professional, macOS-inspired and original (not a pixel copy of another product); consistent hierarchy, neutral palette with restrained financial status colors, appropriate information density, unobtrusive labels and no unnecessary decorative UI. Dashboard is the eventual landing page; a clear onboarding/setup action must remain available when data is incomplete. Use the approved [dashboard design](docs/SystemDesign/DEV-003_Dashboard_Design.md) and [sample datasets](docs/SystemDesign/DEV-003_Sample_Datasets.md); update design docs/ADRs/master as needed when decisions materially change. Work in small increments, each with a usable review checkpoint and meaningful tests. Next session target is UX-1 and UX-2 first; scope UX-3/4 separately after reviewing results.
+
+### Resume and validation commands
+
+User can pull the handoff-only update now or at the beginning of the next session. After a clean working tree, remain on `feature/financial-data-foundation`:
 
 ```sh
-cargo test --locked --manifest-path src-tauri/Cargo.toml -p finance-core
-cargo run --locked --manifest-path src-tauri/Cargo.toml -p finance-core --example seed_demos
+git status
+git branch --show-current
+git pull --ff-only origin feature/financial-data-foundation
+npm ci
 npm test
 npm run build
+cargo test --locked --manifest-path src-tauri/Cargo.toml -p finance-core
+npm run tauri dev
 ```
 
-Expect 24 Rust tests, 37 frontend tests and five isolated demo databases. Verify full macOS CI/native compatibility for this commit. The app still uses localStorage; seed files cannot yet be selected in its UI. User requested a stopping point after this incremental validation; record any remaining Mac observations next session.
+Optional repeat of verified isolated sample generation:
 
-Next resolve the trusted Mac app data path and narrow native DTO commands; review CSP/capabilities and error handling. Test with isolated synthetic data and remove or isolate destructive reset before enabling real persistence. Then implement explicit migration preview/confirmation and verified read/write switching to SQLite, without clearing legacy data. General restore and native recovery remain gates. After DEV-003.2 validation, proceed to effective-dated setup, monthly reviews/actuals, expanded 12-month sample history, reporting and dashboard in the approved order. Continue on this same branch; do not merge before full DEV-003 acceptance.
+```sh
+cargo run --locked --manifest-path src-tauri/Cargo.toml -p finance-core --example seed_demos
+```
 
-## 6. End-of-session update
+Baseline: 37 frontend tests and 24 Rust tests as of the last functional commit. Test counts may change as relevant coverage is added. Recheck CI; do not mistake a queued Mac job for successful native qualification.
 
-Record date, branch/milestone/increment, commit and PR IDs, exact tests/build/manual/CI results, changes, decisions, known defects/risks, next task and whether main changed. Commit updated handoff to the milestone branch. The user pulls and validates. Never rely on memory alone.
+## 6. End-of-session update and working agreement
+
+2026-12-22: Sergio confirmed today's final verification worked, explicitly requested the next session focus on UX, and asked to commit this updated handoff and pause. All work remains on `feature/financial-data-foundation`. No merge or push to `main`: DEV-003 remains in progress until the milestone acceptance criteria are fully tested and Sergio agrees to merge.
+
+At the end of each future session, record date, branch/milestone/increment, commit and PR IDs, exact available tests/build/manual/CI results, changes, decisions, known defects/risks, next task and whether main changed. Commit the updated handoff to the milestone branch. At the start of the next session, read this file and relevant design/architecture/test documents, verify repository state and resume from the recorded next action. Never rely on conversation memory alone.
