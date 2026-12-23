@@ -19,7 +19,7 @@
 
 ## 2. Architecture and documentation
 
-This is a desktop-first, local-first household financial organization assistant. The product centers on financial organization, not merely expense tracking. Current implementation is Tauri 2, React, TypeScript, Vite, Vitest/jsdom and webview localStorage. The new `finance-core` Rust workspace library implements initial SQLite setup persistence and deterministic demo fixtures. The Tauri host declares the dependency but has no live database commands or app data path yet; the UI still uses localStorage. Historical monthly values and ECharts remain planned.
+This is a desktop-first, local-first household financial organization assistant. The product centers on financial organization, not merely expense tracking. Current implementation is Tauri 2, React, TypeScript, Vite, Vitest/jsdom and webview localStorage. The new `finance-core` Rust workspace library implements initial SQLite setup persistence, legacy import and pre-upgrade backups, and deterministic demo fixtures. The Tauri host declares the dependency but has no live database commands or app data path yet; the UI still uses localStorage. Historical monthly values and ECharts remain planned.
 
 - Master authoritative specification: `docs/SystemDesign/Personal_Finance_Organizer_System_Design_v1_1_Living_Specification.docx`. Version 1.0 is retained as historical design.
 - [Database Design Specification](docs/SystemDesign/Database_Design_Specification.md) and [ERD](docs/SystemDesign/Entity_Relationship_Diagram.md).
@@ -35,7 +35,7 @@ Governance: architecture first, supporting docs and ADRs, master/version, then i
 | --- | --- | --- | --- |
 | DEV-001 — Restore clean build | `fix/typescript-build` | MERGED | PR #1, merge `6e2236f`; TypeScript errors fixed and navigation stabilized. |
 | DEV-002 — Onboarding navigation and entry management | `feature/onboarding-navigation` | MERGED | [PR #2](https://github.com/lopezsergg-1991/personal-finance-organizer/pull/2), merge `f2a15aa`; navigation, household name edit, CRUD/validation, reference guards, inline delete confirmation and real UI tests. |
-| DEV-003 — Financial Data Foundation & Dashboard | `feature/financial-data-foundation` | IN PROGRESS | Agreed plan; branch created from DEV-002 merge; v1.1 architecture, CI baseline, initial physical SQLite schema, native core repository and reusable fixtures implemented; live integration and migration pending. |
+| DEV-003 — Financial Data Foundation & Dashboard | `feature/financial-data-foundation` | IN PROGRESS | Agreed plan; branch created from DEV-002 merge; v1.1 architecture, CI baseline, initial physical SQLite schema, native core repository and reusable fixtures implemented; native import and schema-backup core tested; live integration and migration pending. |
 
 DEV-002 known baseline:
 - Historical user Mac verification, 2026-11-13: 23/23 tests in 8 files, passing frontend build, native app launched; desired navigation and button arrangement confirmed.
@@ -124,9 +124,18 @@ The user reviewed and approved the requirements and proposed development roadmap
 - CI now includes independent Linux SQLite tests and full macOS workspace test coverage.
 - **Verification:** exact locked core suite passed 14/14 on Linux Rust 1.100.1; seed example produced all five distinct databases; existing unchanged frontend suite rerun 37/37 in 10 files and production build passed. Rust formatting applied. New full native Mac CI pending; no live user data migration, Tauri path resolution, backup/restore, or GUI changes done. No changes to main.
 
+### Completed DEV-003.2 — legacy import and schema upgrade safety (2026-12-22, final development increment of this session)
+
+- User verified the prior incremental build continued functioning as expected; no exact local test output supplied for that increment. Prior head `0637673b6483b96d6d2bba2ea7f278c622719578`; prior CI frontend and SQLite core succeeded, macOS job in progress at review.
+- Migration 002 adds the durable, singleton SHA-256/effective-month import marker. Validated exact raw legacy JSON; older missing expenses supported. Exact decimal to integer cents, UUIDs and unambiguous shared/member owner mapping. Import expected monthly configuration from explicitly selected month; no actuals fabricated.
+- Exact original JSON backup in a private file before transaction, no overwrite; normalize, persist marker and verify round-trip in same transaction. Identical source/month retry preserves identities; conflicting household/snapshot/month fails. Original localStorage remains untouched. Refuse malformed data or excess precision rather than silently repairing it.
+- Schema 1 → 2 upgrade uses SQLite online backup of committed data (including WAL), verified integrity/version/application ID and private uniquely named snapshot before DDL; write lock prevents competing writes. If backup or migration fails, original schema and data remain, backup retained when created. Fresh schema uses both migrations atomically.
+- **Verification:** locked portable Rust suite **24/24** (5 unit, 8 persistence, 2 demo, 9 legacy import/upgrade); 10 new tests cover exact values/ownership, repeat import and conflicts, invalid/missing fields, existing household protection, blocked/corrupt backup, injected late transaction/verification failure, WAL upgrade and restoration into a temporary copy, and rollback of failed upgrade. Formatting check passed; five demo files generated again. Unchanged frontend suite rerun 37/37 in 10 files; production build passed on Linux. New commit macOS CI and user validation pending. No real data was opened, imported or reset. Full native Mac integration and recovery UI still pending.
+- Decisions/limits: preserve exact JSON bytes including whitespace, reject changed snapshots instead of merging; no automatic rounding or ambiguous owner mapping; use Uncategorized by kind. Backups are local, not encrypted by this implementation. General interactive restore, path resolution, and activation of actual storage are future work. No native IPC commands exposed yet.
+
 ### Next exact action
 
-User pulls current milestone branch and runs:
+At the start of next session, review this handoff and latest CI; remain on the milestone branch. Before ending today, user pulls the current increment and runs:
 
 ```sh
 cargo test --locked --manifest-path src-tauri/Cargo.toml -p finance-core
@@ -135,9 +144,9 @@ npm test
 npm run build
 ```
 
-Expect 14 Rust tests, 37 frontend tests and five isolated demo databases. Verify full macOS CI/native compatibility for this commit. The app still uses localStorage; seed files cannot yet be selected in its UI.
+Expect 24 Rust tests, 37 frontend tests and five isolated demo databases. Verify full macOS CI/native compatibility for this commit. The app still uses localStorage; seed files cannot yet be selected in its UI. User requested a stopping point after this incremental validation; record any remaining Mac observations next session.
 
-Next implement validated, transactional, idempotent legacy setup import plus exact source backup and failure/recovery tests. Then resolve the Mac app data path and safe native DTO commands, review CSP/capabilities, and connect the UI only after migration/rollback/backup tests pass. Remove or isolate destructive reset before real database activation. Continue on this same branch; do not merge before full DEV-003 acceptance.
+Next resolve the trusted Mac app data path and narrow native DTO commands; review CSP/capabilities and error handling. Test with isolated synthetic data and remove or isolate destructive reset before enabling real persistence. Then implement explicit migration preview/confirmation and verified read/write switching to SQLite, without clearing legacy data. General restore and native recovery remain gates. After DEV-003.2 validation, proceed to effective-dated setup, monthly reviews/actuals, expanded 12-month sample history, reporting and dashboard in the approved order. Continue on this same branch; do not merge before full DEV-003 acceptance.
 
 ## 6. End-of-session update
 
