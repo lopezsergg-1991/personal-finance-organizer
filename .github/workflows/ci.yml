@@ -39,9 +39,23 @@ jobs:
       - name: Type check and production build
         run: npm run build
 
+  database:
+    name: SQLite core tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Run filesystem SQLite integration tests
+        run: cargo +stable test --locked --manifest-path src-tauri/Cargo.toml -p finance-core
+
   native-macos:
     name: macOS Rust checks and tests
-    needs: frontend
+    needs: [frontend, database]
     runs-on: macos-latest
     timeout-minutes: 35
     steps:
@@ -63,4 +77,4 @@ jobs:
       - name: Check native Tauri crate
         run: cargo +stable check --locked --manifest-path src-tauri/Cargo.toml
       - name: Run native Rust tests
-        run: cargo +stable test --locked --manifest-path src-tauri/Cargo.toml
+        run: cargo +stable test --locked --manifest-path src-tauri/Cargo.toml --workspace

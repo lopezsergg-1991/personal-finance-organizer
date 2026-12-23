@@ -3,7 +3,7 @@
 > Read this file first at every development session. Update it at the end of the session and after meaningful milestone changes; do not rely on conversation memory.
 >
 > **Last reviewed:** 2026-12-22  
-> **Active milestone:** DEV-003 — Financial Data Foundation & Dashboard (IN PROGRESS, increment DEV-003.1)  
+> **Active milestone:** DEV-003 — Financial Data Foundation & Dashboard (IN PROGRESS, increment DEV-003.2)  
 > **Active branch:** `feature/financial-data-foundation`  
 > **Default/integration branch:** `main`  
 > **DEV-002 merge:** `f2a15aa7fcc015a951fc4b98600e673799fb9e17` (PR #2)  
@@ -19,7 +19,7 @@
 
 ## 2. Architecture and documentation
 
-This is a desktop-first, local-first household financial organization assistant. The product centers on financial organization, not merely expense tracking. Current implementation is Tauri 2, React, TypeScript, Vite, Vitest/jsdom and webview localStorage. The native Rust host currently has no actual SQLite repository. SQLite, native Rust commands, historical monthly values and Apache ECharts are approved design choices, not yet implemented.
+This is a desktop-first, local-first household financial organization assistant. The product centers on financial organization, not merely expense tracking. Current implementation is Tauri 2, React, TypeScript, Vite, Vitest/jsdom and webview localStorage. The new `finance-core` Rust workspace library implements initial SQLite setup persistence and deterministic demo fixtures. The Tauri host declares the dependency but has no live database commands or app data path yet; the UI still uses localStorage. Historical monthly values and ECharts remain planned.
 
 - Master authoritative specification: `docs/SystemDesign/Personal_Finance_Organizer_System_Design_v1_1_Living_Specification.docx`. Version 1.0 is retained as historical design.
 - [Database Design Specification](docs/SystemDesign/Database_Design_Specification.md) and [ERD](docs/SystemDesign/Entity_Relationship_Diagram.md).
@@ -35,7 +35,7 @@ Governance: architecture first, supporting docs and ADRs, master/version, then i
 | --- | --- | --- | --- |
 | DEV-001 — Restore clean build | `fix/typescript-build` | MERGED | PR #1, merge `6e2236f`; TypeScript errors fixed and navigation stabilized. |
 | DEV-002 — Onboarding navigation and entry management | `feature/onboarding-navigation` | MERGED | [PR #2](https://github.com/lopezsergg-1991/personal-finance-organizer/pull/2), merge `f2a15aa`; navigation, household name edit, CRUD/validation, reference guards, inline delete confirmation and real UI tests. |
-| DEV-003 — Financial Data Foundation & Dashboard | `feature/financial-data-foundation` | IN PROGRESS | Agreed plan; branch created from DEV-002 merge; initial v1.1 architecture documentation committed. Physical SQLite schema and native integration not started. |
+| DEV-003 — Financial Data Foundation & Dashboard | `feature/financial-data-foundation` | IN PROGRESS | Agreed plan; branch created from DEV-002 merge; v1.1 architecture, CI baseline, initial physical SQLite schema, native core repository and reusable fixtures implemented; live integration and migration pending. |
 
 DEV-002 known baseline:
 - Historical user Mac verification, 2026-11-13: 23/23 tests in 8 files, passing frontend build, native app launched; desired navigation and button arrangement confirmed.
@@ -61,7 +61,7 @@ npm run build
 npm run tauri dev
 ```
 
-Native backend checks when dependencies are ready: `cargo check --locked --manifest-path src-tauri/Cargo.toml`, `cargo test --locked --manifest-path src-tauri/Cargo.toml`. Native packaging verification on Mac as applicable. CI workflow `.github/workflows/ci.yml` added in DEV-003.1; verify initial runs and required-check configuration separately. Frontend Linux job installs locked Node 24 dependencies, runs tests/typecheck/build; native macOS job builds frontend and performs locked cargo check/test.
+Native backend checks when dependencies are ready: `cargo check --locked --manifest-path src-tauri/Cargo.toml`, `cargo test --locked --manifest-path src-tauri/Cargo.toml`. Native packaging verification on Mac as applicable. CI workflow `.github/workflows/ci.yml` has frontend Linux, portable SQLite Rust tests on Linux, and macOS complete workspace check/test gates. Required branch checks still need separate verification/owner configuration. DEV-003.1 CI baseline passed after retrying the cancelled macOS job.
 
 ## DEV-003 approved milestone plan — 2026-12-22
 
@@ -103,17 +103,41 @@ The user reviewed and approved the requirements and proposed development roadmap
 - Shift-left tests alongside every change; meaningful unit, real SQLite integration, migration, UI, regression and native desktop acceptance. CI checks and production build pass; no false claim of platform-specific verification.
 - Review design governance and update master living spec, supporting specs, ADRs and PROJECT_STATUS.md. Merge to main only after full acceptance and user approval.
 
-**Current dependency:** DEV-002 merged into main. This branch starts from that merge. Maintain one milestone branch, with small incremental changes. No database implementation has begun.
+**Current dependency:** DEV-002 merged into main. This branch starts from that merge. Maintain one milestone branch, with small incremental changes. Initial native SQLite core implemented; application persistence migration still pending.
 
 
 
-## 5. Current increment — DEV-003.1
+## 5. Current increment — DEV-003.2 (SQLite and migration)
 
-Completed in this increment: requirements approval; DEV-002 merged; DEV-003 branch created; revised v1.1 authoritative design, DB specification/ERD, ADRs, dashboard requirements and risk-driven qualification plan. Database and UI runtime unchanged. Historical v1.0 spec preserved. No additional application tests yet because this is architecture-only.
+### Completed DEV-003.1
 
-Added GitHub Actions CI workflow (YAML structure validated locally, initial remote execution not yet verified). Native Rust test job does not yet contain actual SQLite tests; those begin with the repository implementation.
+- Architecture v1.1, DB specification/ERD, ADRs, dashboard and qualification plan. User confirmed local baseline tests/build.
+- First [Milestone CI run](https://github.com/lopezsergg-1991/personal-finance-organizer/actions/runs/51195153216): frontend job succeeded; original macOS job cancelled. Retried the specific cancelled job; both jobs subsequently completed successfully on the DEV-003.1 head `a6d9dd1`.
 
-Next exact action: verify GitHub Actions frontend and macOS native checks; record actual results and configure required branch checks if owner access is needed. Then start DEV-003.2 with the native SQLite compatibility gate and real database test harness, versioned schema, repository layer and legacy migration. Do not enable new persistence in the actual UI until migration and rollback tests are green.
+### Completed DEV-003.2 initial foundation (2026-12-22)
+
+- Tauri Cargo workspace with independent `finance-core` Rust library. Bundled rusqlite 0.44.0 in locked dependencies. Host declares dependency, no exposed new IPC commands.
+- Migration 001 creates normalized STRICT household, member, category, financial item and initial expected version tables, singleton and ownership/category constraints, UUID identity, positive safe integer cents, canonical months, recurrence, app ID and schema version. Atomic setup creation and load/reopen. Refuse unexpected DBs and unsupported versions.
+- Exact money parser rejects fractional cents, invalid input and overflow. No floating-point conversion.
+- Five deterministic fictional setup datasets (single-income, dual-income, deficit, irregular, empty) with independent expected reference-month totals. See [sample dataset catalog](docs/SystemDesign/DEV-003_Sample_Datasets.md). Developer seed command writes five new isolated files to a unique temporary directory, not actual app data. User explicitly reaffirmed the importance of quick-load datasets for visualization. 12 months of reviewed history and GUI demo switching remain planned for DEV-003.3–5.
+- Added 14 meaningful SQLite/Rust automated tests (4 unit, 8 persistence, 2 fixtures). Real-file round-trip, constraint rejection and transaction rollback, foreign/future DB protection, exact cents and dates, stable owner IDs, deterministic fixture totals and isolation.
+- CI now includes independent Linux SQLite tests and full macOS workspace test coverage.
+- **Verification:** exact locked core suite passed 14/14 on Linux Rust 1.100.1; seed example produced all five distinct databases; existing unchanged frontend suite rerun 37/37 in 10 files and production build passed. Rust formatting applied. New full native Mac CI pending; no live user data migration, Tauri path resolution, backup/restore, or GUI changes done. No changes to main.
+
+### Next exact action
+
+User pulls current milestone branch and runs:
+
+```sh
+cargo test --locked --manifest-path src-tauri/Cargo.toml -p finance-core
+cargo run --locked --manifest-path src-tauri/Cargo.toml -p finance-core --example seed_demos
+npm test
+npm run build
+```
+
+Expect 14 Rust tests, 37 frontend tests and five isolated demo databases. Verify full macOS CI/native compatibility for this commit. The app still uses localStorage; seed files cannot yet be selected in its UI.
+
+Next implement validated, transactional, idempotent legacy setup import plus exact source backup and failure/recovery tests. Then resolve the Mac app data path and safe native DTO commands, review CSP/capabilities, and connect the UI only after migration/rollback/backup tests pass. Remove or isolate destructive reset before real database activation. Continue on this same branch; do not merge before full DEV-003 acceptance.
 
 ## 6. End-of-session update
 

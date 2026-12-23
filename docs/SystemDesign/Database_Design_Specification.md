@@ -1,6 +1,6 @@
 # Database Design Specification — v1.1 / DEV-003
 
-Status: approved product design; physical schema and Rust implementation begin in DEV-003.2. The prior v1.0 master specification is retained for history. See ADR-006 and ADR-007.
+Status: approved product design; DEV-003.2 initial migration 001 and native SQLite core implemented for household setup configuration. Monthly history, actuals, application path resolution, migration/backup and UI are not yet implemented. The prior v1.0 master specification is retained for history. See ADR-006 and ADR-007.
 
 ## Scope and invariants
 
@@ -55,3 +55,7 @@ Accounts, budgets, subcategories, multi-currency, transaction-level accounting, 
 ## Schema implementation exit gate (DEV-003.2)
 
 Deliver versioned SQL migrations, native repository tests with real SQLite, API DTO validation, persistent database reopen checks, rollback and duplicate import checks, backup/recovery smoke tests and frontend contract tests. Demonstrate native macOS build and migration with synthetic data; record decisions or schema changes in the master and ADRs. The initial schema may be delivered in incremental migrations; do not claim later historical/reporting functionality exists before DEV-003.3–6.
+
+## Physical migration 001 (DEV-003.2 initial foundation)
+
+`src-tauri/crates/finance-core/migrations/001_household_setup.sql` creates STRICT tables for households, members, categories, financial_items and financial_item_versions. The SQLite application_id identifies our database, user_version=1 records the atomic initial migration, and unexpected nonempty/unrecognized databases or future schema versions are refused. A transaction creates the initial setup; composite foreign keys enforce item/category kind and owner membership. Amount and month constraints complement Rust typed UUID validation and exact decimal-to-cent conversion. No live database is opened by Tauri yet. Subsequent migrations must add a version ledger/backup strategy as needed, monthly reviews and revisioned actuals; the UI must not enable real SQLite persistence until import, recovery and native command tests pass.

@@ -1,0 +1,608 @@
+[
+  {
+    "id": "single-income",
+    "title": "Single-income household",
+    "description": "One earner and a positive expected monthly cash flow.",
+    "reference_month": "2027-06",
+    "expected_income_cents": 520000,
+    "expected_expense_cents": 400000,
+    "setup": {
+      "id": "999f1ca3-536f-5243-911c-15f948b0211c",
+      "name": "Demo — Single-income household",
+      "members": [
+        {
+          "id": "1c9e5bf8-88b6-5284-9e47-8776209cca8d",
+          "name": "Alex"
+        }
+      ],
+      "categories": [
+        {
+          "id": "8db5259f-2e50-5b70-a19c-58b84bfdda46",
+          "name": "Take-home income",
+          "kind": "income"
+        },
+        {
+          "id": "2110ee45-8ae5-5043-8879-e1a2e391ebf9",
+          "name": "Housing",
+          "kind": "expense"
+        },
+        {
+          "id": "d6fc5e38-ed1b-509c-8909-9caf8981c019",
+          "name": "Food",
+          "kind": "expense"
+        },
+        {
+          "id": "1d0face9-0447-5d76-b862-17c8aaf9536b",
+          "name": "Transportation",
+          "kind": "expense"
+        },
+        {
+          "id": "cc9dfc53-6caa-5dff-b3c6-8a8a8648d5eb",
+          "name": "Utilities",
+          "kind": "expense"
+        },
+        {
+          "id": "ec32d750-6053-5718-b993-770a33a6ecb2",
+          "name": "Insurance",
+          "kind": "expense"
+        },
+        {
+          "id": "5dea585d-bfa9-515b-8216-9de5caf6230e",
+          "name": "Other",
+          "kind": "expense"
+        }
+      ],
+      "items": [
+        {
+          "id": "af1568ee-ad83-50c3-bcf9-c35409f9884a",
+          "version_id": "79120b09-271d-56ad-abdd-4b9694e569c2",
+          "name": "Take-home salary",
+          "kind": "income",
+          "category_id": "8db5259f-2e50-5b70-a19c-58b84bfdda46",
+          "owner_member_id": "1c9e5bf8-88b6-5284-9e47-8776209cca8d",
+          "expected_cents": 520000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "740c1d01-c9d5-579a-9f5d-af98cbf9c3f9",
+          "version_id": "47d58bfd-281e-5759-a0bc-d11cec9caa08",
+          "name": "Rent",
+          "kind": "expense",
+          "category_id": "2110ee45-8ae5-5043-8879-e1a2e391ebf9",
+          "owner_member_id": null,
+          "expected_cents": 190000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "9c532d3d-565f-5ad9-bf0c-91d6e74dea78",
+          "version_id": "f02b640a-32db-5014-acc3-574fc8b40445",
+          "name": "Groceries",
+          "kind": "expense",
+          "category_id": "d6fc5e38-ed1b-509c-8909-9caf8981c019",
+          "owner_member_id": null,
+          "expected_cents": 65000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "bdaaead0-718d-59ae-a2b7-a05b2738834a",
+          "version_id": "8ac2d3a7-d2c6-53bc-a88f-aa6350d741bd",
+          "name": "Car and fuel",
+          "kind": "expense",
+          "category_id": "1d0face9-0447-5d76-b862-17c8aaf9536b",
+          "owner_member_id": "1c9e5bf8-88b6-5284-9e47-8776209cca8d",
+          "expected_cents": 45000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "78cef9d3-2bb0-5225-89a8-b9d8238181f5",
+          "version_id": "1b6e5fc0-0be1-5bbe-a180-e6d11ab8ddd2",
+          "name": "Utilities",
+          "kind": "expense",
+          "category_id": "cc9dfc53-6caa-5dff-b3c6-8a8a8648d5eb",
+          "owner_member_id": null,
+          "expected_cents": 25000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "cfa560c7-819b-55fa-9d03-b06b1c51b75e",
+          "version_id": "b6188f74-2955-5d5c-9ab2-5ee4701e4ff7",
+          "name": "Insurance",
+          "kind": "expense",
+          "category_id": "ec32d750-6053-5718-b993-770a33a6ecb2",
+          "owner_member_id": null,
+          "expected_cents": 30000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "383164c8-6d7d-5053-99be-46564052c4e4",
+          "version_id": "65cbe1b3-0e0d-59ca-86ae-6611acfaabd5",
+          "name": "Other spending",
+          "kind": "expense",
+          "category_id": "5dea585d-bfa9-515b-8216-9de5caf6230e",
+          "owner_member_id": "1c9e5bf8-88b6-5284-9e47-8776209cca8d",
+          "expected_cents": 45000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dual-income",
+    "title": "Dual-income household",
+    "description": "Two earners, shared obligations, individual expenses.",
+    "reference_month": "2027-06",
+    "expected_income_cents": 920000,
+    "expected_expense_cents": 620000,
+    "setup": {
+      "id": "dfa1d5f3-f96a-59e6-8ebd-e98f970e454d",
+      "name": "Demo — Dual-income household",
+      "members": [
+        {
+          "id": "0685ab9e-9df7-5531-a905-494c80982f94",
+          "name": "Alex"
+        },
+        {
+          "id": "fa763daf-05de-53c9-b350-c15de9a5a8c7",
+          "name": "Jordan"
+        }
+      ],
+      "categories": [
+        {
+          "id": "fd69e07d-b668-5ed0-be22-c1291b5c8481",
+          "name": "Take-home income",
+          "kind": "income"
+        },
+        {
+          "id": "8919dbb3-dda3-5bdb-bce6-ad420cbb3919",
+          "name": "Housing",
+          "kind": "expense"
+        },
+        {
+          "id": "8f94c3be-e9b6-594b-9eb1-f594b96d47d0",
+          "name": "Food",
+          "kind": "expense"
+        },
+        {
+          "id": "5f7f44c6-c7bd-5058-be64-1b66e740c4b8",
+          "name": "Transportation",
+          "kind": "expense"
+        },
+        {
+          "id": "8ad373b2-14d2-59c6-8399-cc1d8e02b672",
+          "name": "Utilities",
+          "kind": "expense"
+        },
+        {
+          "id": "a622572d-8ab5-5acf-8384-fb7cd3cd2b99",
+          "name": "Insurance",
+          "kind": "expense"
+        },
+        {
+          "id": "99803c2c-3770-5d9a-b08e-a49da3cfa371",
+          "name": "Other",
+          "kind": "expense"
+        }
+      ],
+      "items": [
+        {
+          "id": "989807d2-e4fe-5769-9bce-76a822b66a8b",
+          "version_id": "f2998d85-8e97-508a-8829-911cc1fa2a57",
+          "name": "Alex take-home salary",
+          "kind": "income",
+          "category_id": "fd69e07d-b668-5ed0-be22-c1291b5c8481",
+          "owner_member_id": "0685ab9e-9df7-5531-a905-494c80982f94",
+          "expected_cents": 600000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "e1a72b0e-475b-5002-808a-1e9e441835d1",
+          "version_id": "0b7d60e7-6c0c-56c5-806b-34214d8d2e92",
+          "name": "Jordan take-home salary",
+          "kind": "income",
+          "category_id": "fd69e07d-b668-5ed0-be22-c1291b5c8481",
+          "owner_member_id": "fa763daf-05de-53c9-b350-c15de9a5a8c7",
+          "expected_cents": 320000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "cb4f1cbd-912c-553a-92f9-771863230816",
+          "version_id": "dba94686-5418-5553-ba8a-b55e15b65af0",
+          "name": "Mortgage",
+          "kind": "expense",
+          "category_id": "8919dbb3-dda3-5bdb-bce6-ad420cbb3919",
+          "owner_member_id": null,
+          "expected_cents": 320000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "594d4367-a313-5220-b51e-769c7739c0c4",
+          "version_id": "6b93f9c4-b282-5348-8876-43ad5d67acff",
+          "name": "Groceries",
+          "kind": "expense",
+          "category_id": "8f94c3be-e9b6-594b-9eb1-f594b96d47d0",
+          "owner_member_id": null,
+          "expected_cents": 95000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "84b6a65c-9e0a-5387-9576-ea063e2e553b",
+          "version_id": "924a4bd7-d85e-5eb0-81e0-0f01e8729f59",
+          "name": "Car payment",
+          "kind": "expense",
+          "category_id": "5f7f44c6-c7bd-5058-be64-1b66e740c4b8",
+          "owner_member_id": "fa763daf-05de-53c9-b350-c15de9a5a8c7",
+          "expected_cents": 65000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "98f1b476-77e4-55cc-8e96-804bdb57ae19",
+          "version_id": "a4560176-685b-58eb-9de7-ca1ad83beadb",
+          "name": "Utilities",
+          "kind": "expense",
+          "category_id": "8ad373b2-14d2-59c6-8399-cc1d8e02b672",
+          "owner_member_id": null,
+          "expected_cents": 42000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "c3283ba5-4a8e-5762-8fd7-22f062d0c229",
+          "version_id": "95bbe6c5-63b0-572c-97e0-18575b906de6",
+          "name": "Insurance",
+          "kind": "expense",
+          "category_id": "a622572d-8ab5-5acf-8384-fb7cd3cd2b99",
+          "owner_member_id": null,
+          "expected_cents": 38000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "18daa5f6-994f-5780-8c32-7598713b639c",
+          "version_id": "51d793d0-8b9d-500a-9f3a-1fe1551d5df9",
+          "name": "Personal expenses",
+          "kind": "expense",
+          "category_id": "99803c2c-3770-5d9a-b08e-a49da3cfa371",
+          "owner_member_id": "0685ab9e-9df7-5531-a905-494c80982f94",
+          "expected_cents": 60000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        }
+      ]
+    }
+  },
+  {
+    "id": "deficit",
+    "title": "Negative cash flow",
+    "description": "Two earners with recurring expenses exceeding expected take-home income.",
+    "reference_month": "2027-06",
+    "expected_income_cents": 550000,
+    "expected_expense_cents": 620000,
+    "setup": {
+      "id": "d4c40447-28d7-537d-8470-c86111298f5e",
+      "name": "Demo — Negative cash flow",
+      "members": [
+        {
+          "id": "5257e72b-2709-5c99-a99c-97417bf3938f",
+          "name": "Casey"
+        },
+        {
+          "id": "2cb49815-e955-53dd-be52-5d1fd73ec077",
+          "name": "Riley"
+        }
+      ],
+      "categories": [
+        {
+          "id": "17ab22a0-bb68-5538-82a0-38490d8f9661",
+          "name": "Take-home income",
+          "kind": "income"
+        },
+        {
+          "id": "3006cf51-9a92-5d81-ba91-c1f81d6a6237",
+          "name": "Housing",
+          "kind": "expense"
+        },
+        {
+          "id": "c03da65e-73c6-506b-919d-9d7c4ff939cb",
+          "name": "Food",
+          "kind": "expense"
+        },
+        {
+          "id": "50905507-2b6b-5832-9f52-03ec17a4102b",
+          "name": "Transportation",
+          "kind": "expense"
+        },
+        {
+          "id": "b0e6a44e-50d0-5f42-94be-c07bd3056fb9",
+          "name": "Utilities",
+          "kind": "expense"
+        },
+        {
+          "id": "e425f39a-5b7e-5d15-a528-c821699dbe1e",
+          "name": "Insurance",
+          "kind": "expense"
+        },
+        {
+          "id": "446d0404-aaf4-5007-9675-cf09bf73fcfc",
+          "name": "Other",
+          "kind": "expense"
+        }
+      ],
+      "items": [
+        {
+          "id": "623e025d-80b1-52cc-89c8-e176c43bf10b",
+          "version_id": "4af12794-d6c0-5fd7-b734-c2171a18096c",
+          "name": "Casey take-home salary",
+          "kind": "income",
+          "category_id": "17ab22a0-bb68-5538-82a0-38490d8f9661",
+          "owner_member_id": "5257e72b-2709-5c99-a99c-97417bf3938f",
+          "expected_cents": 350000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "f5218b74-c80e-5ee5-a34b-449b2c582df3",
+          "version_id": "9550f99a-ea56-53bc-9149-374870ee1667",
+          "name": "Riley take-home salary",
+          "kind": "income",
+          "category_id": "17ab22a0-bb68-5538-82a0-38490d8f9661",
+          "owner_member_id": "2cb49815-e955-53dd-be52-5d1fd73ec077",
+          "expected_cents": 200000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "030708e6-75e5-5f2c-8a99-250661aab691",
+          "version_id": "78513996-4ab1-5110-a97c-68969fe01064",
+          "name": "Housing",
+          "kind": "expense",
+          "category_id": "3006cf51-9a92-5d81-ba91-c1f81d6a6237",
+          "owner_member_id": null,
+          "expected_cents": 300000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "8c80319d-2454-56c2-a3b2-f6d56a478c25",
+          "version_id": "603cb341-05cb-5bdd-a3f9-5cf6b12553c1",
+          "name": "Groceries",
+          "kind": "expense",
+          "category_id": "c03da65e-73c6-506b-919d-9d7c4ff939cb",
+          "owner_member_id": null,
+          "expected_cents": 95000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "718780e3-4375-5281-bd82-3c017ae7f827",
+          "version_id": "e962a9d9-5e59-54f3-9212-f46c7ba63328",
+          "name": "Transportation",
+          "kind": "expense",
+          "category_id": "50905507-2b6b-5832-9f52-03ec17a4102b",
+          "owner_member_id": "5257e72b-2709-5c99-a99c-97417bf3938f",
+          "expected_cents": 75000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "27810443-df8f-5071-91b6-ffe51acd1d72",
+          "version_id": "59e1bfba-6977-5277-97ff-db915c39c50c",
+          "name": "Utilities",
+          "kind": "expense",
+          "category_id": "b0e6a44e-50d0-5f42-94be-c07bd3056fb9",
+          "owner_member_id": null,
+          "expected_cents": 40000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "193064de-e2f7-592e-a2c9-8bd80a6f3157",
+          "version_id": "be10361e-5b9e-54d3-a620-f19e733166f9",
+          "name": "Insurance",
+          "kind": "expense",
+          "category_id": "e425f39a-5b7e-5d15-a528-c821699dbe1e",
+          "owner_member_id": null,
+          "expected_cents": 45000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "9160acbb-072a-52f7-9662-13b0c82d6fb5",
+          "version_id": "cc694514-35a3-5781-adaa-c4106019cf8b",
+          "name": "Other expenses",
+          "kind": "expense",
+          "category_id": "446d0404-aaf4-5007-9675-cf09bf73fcfc",
+          "owner_member_id": "2cb49815-e955-53dd-be52-5d1fd73ec077",
+          "expected_cents": 65000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        }
+      ]
+    }
+  },
+  {
+    "id": "irregular",
+    "title": "Variable income and irregular expenses",
+    "description": "Freelance income, one-time bonus/repair, and June annual insurance.",
+    "reference_month": "2027-06",
+    "expected_income_cents": 495000,
+    "expected_expense_cents": 430000,
+    "setup": {
+      "id": "945c2bcd-8ff5-5ff5-888d-7f0dd77004e4",
+      "name": "Demo — Variable income and irregular expenses",
+      "members": [
+        {
+          "id": "e9549688-a3f6-5169-8112-f47448775aa1",
+          "name": "Taylor"
+        }
+      ],
+      "categories": [
+        {
+          "id": "7a2f170c-6d4c-53ad-b4c8-4a8d58162588",
+          "name": "Take-home income",
+          "kind": "income"
+        },
+        {
+          "id": "3240166d-1af5-5574-840c-a24193cbb2db",
+          "name": "Housing",
+          "kind": "expense"
+        },
+        {
+          "id": "15bdea8a-aec2-53d8-afb8-4eba5065626b",
+          "name": "Food",
+          "kind": "expense"
+        },
+        {
+          "id": "2f997142-b084-5c7c-9f4c-25bd6efff804",
+          "name": "Utilities",
+          "kind": "expense"
+        },
+        {
+          "id": "4a802c88-8771-53eb-b01f-a67165f1099d",
+          "name": "Insurance",
+          "kind": "expense"
+        },
+        {
+          "id": "a26eb6ab-f5d7-5908-b9e5-c1584c6799a8",
+          "name": "Home repairs",
+          "kind": "expense"
+        }
+      ],
+      "items": [
+        {
+          "id": "a9647587-b60b-5d67-a9a2-eb29b48cd862",
+          "version_id": "612e5368-8764-54b3-89ac-f55d0949a2e6",
+          "name": "Expected freelance take-home",
+          "kind": "income",
+          "category_id": "7a2f170c-6d4c-53ad-b4c8-4a8d58162588",
+          "owner_member_id": "e9549688-a3f6-5169-8112-f47448775aa1",
+          "expected_cents": 420000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "48132c51-9221-5f40-999d-36aecc58b86f",
+          "version_id": "5e2c2c88-ea47-5587-925d-1d164b03070e",
+          "name": "One-time bonus",
+          "kind": "income",
+          "category_id": "7a2f170c-6d4c-53ad-b4c8-4a8d58162588",
+          "owner_member_id": "e9549688-a3f6-5169-8112-f47448775aa1",
+          "expected_cents": 75000,
+          "recurrence": "one_time",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-06"
+        },
+        {
+          "id": "5a3a4b1f-c3f1-560f-a63c-d3d715ef08da",
+          "version_id": "0c3777f1-3ece-562e-aae6-d2028d0e7464",
+          "name": "Rent",
+          "kind": "expense",
+          "category_id": "3240166d-1af5-5574-840c-a24193cbb2db",
+          "owner_member_id": null,
+          "expected_cents": 180000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "877c0d2d-85e8-5ed2-bc4a-e10ce310d4fe",
+          "version_id": "40b84fce-eb86-52ee-a5c1-df046f5b5daa",
+          "name": "Groceries",
+          "kind": "expense",
+          "category_id": "15bdea8a-aec2-53d8-afb8-4eba5065626b",
+          "owner_member_id": null,
+          "expected_cents": 50000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "cc685811-6937-5b59-821b-0f8a45c8564e",
+          "version_id": "ceab675d-e091-5af9-aefc-af608fd04fd9",
+          "name": "Expected utilities",
+          "kind": "expense",
+          "category_id": "2f997142-b084-5c7c-9f4c-25bd6efff804",
+          "owner_member_id": null,
+          "expected_cents": 15000,
+          "recurrence": "monthly",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-01"
+        },
+        {
+          "id": "2a8cbf84-48b1-504c-96a3-e3c484656521",
+          "version_id": "367149b2-176d-597d-a4de-36c2bc52e56a",
+          "name": "Annual insurance",
+          "kind": "expense",
+          "category_id": "4a802c88-8771-53eb-b01f-a67165f1099d",
+          "owner_member_id": null,
+          "expected_cents": 120000,
+          "recurrence": "annual",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-06"
+        },
+        {
+          "id": "dd3345bb-6658-5d17-a3e1-79fb866cf977",
+          "version_id": "aa3bd97c-438b-5a98-b50b-04ac4743b153",
+          "name": "One-time repair",
+          "kind": "expense",
+          "category_id": "a26eb6ab-f5d7-5908-b9e5-c1584c6799a8",
+          "owner_member_id": null,
+          "expected_cents": 65000,
+          "recurrence": "one_time",
+          "effective_month": "2027-01",
+          "anchor_month": "2027-06"
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty",
+    "title": "Incomplete household",
+    "description": "Household created with no members or financial configuration; not a confirmed zero-cash-flow month.",
+    "reference_month": "2027-06",
+    "expected_income_cents": 0,
+    "expected_expense_cents": 0,
+    "setup": {
+      "id": "acd414a7-b5d5-5c5b-9af5-9d8a85759d17",
+      "name": "Demo — Incomplete household",
+      "members": [],
+      "categories": [],
+      "items": []
+    }
+  }
+]

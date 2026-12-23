@@ -32,7 +32,7 @@ Expected cents must be independently hardcoded, not derived from the same produc
 ## CI and local execution
 
 - Frontend: `npm ci`, `npm test`, `npm run build` (Node 24).
-- Native: `cargo check --locked --manifest-path src-tauri/Cargo.toml` and `cargo test --locked --manifest-path src-tauri/Cargo.toml`, on macOS after frontend build. Add real SQLite test cases in DEV-003.2; an empty Rust suite is not evidence of database quality.
+- Native: `cargo check --locked --manifest-path src-tauri/Cargo.toml` and `cargo test --locked --manifest-path src-tauri/Cargo.toml`, on macOS after frontend build. Run `cargo test --locked --manifest-path src-tauri/Cargo.toml -p finance-core` for portable filesystem SQLite tests and `cargo test --locked --manifest-path src-tauri/Cargo.toml --workspace` for macOS qualification. The initial 14 core tests are implemented; migration from localStorage, backup/recovery, reporting and UI tests are still future coverage.
 - Native packaging and user workflows: `npm run tauri build` when appropriate and `npm run tauri dev` on the user's Mac. No genuine user financial data in testing.
 - Record exact commit and results in PROJECT_STATUS.md. CI workflow execution and protected branch required checks are separate from merely committing YAML; confirm initial runs and request owner configuration when needed.
 
